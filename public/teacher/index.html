@@ -46,6 +46,17 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
 <style>
 .tipline{margin:-6px 4px 0}.tipline a{color:var(--brand)}
 .tipcard ul{margin:8px 0 10px;padding-left:20px;display:flex;flex-direction:column;gap:6px}.tipcard a{color:var(--brand)}
+.after{border:2px solid var(--brand);display:flex;flex-direction:column;gap:12px}.after h2{font-size:20px;margin:0}
+.after-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.after-g a{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:inherit;background:var(--bg,#fff)}
+.after-g a:hover{border-color:var(--brand)}.after-g a b{color:var(--brand)}.after-g a span{font-size:14px;color:var(--muted,#667)}
+.spread{display:flex;flex-direction:column;gap:10px}.spread .row{gap:8px;flex-wrap:wrap}
+#posterPrint{display:none}
+@media print{body>*:not(#posterPrint){display:none!important}#posterPrint{display:block!important}@page{size:A4 portrait;margin:14mm}}
+.pst{font-family:inherit;color:#111;text-align:center;border:3px solid #1C2F5E;border-radius:18px;padding:12mm 10mm;min-height:250mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7mm}
+.pst h1{font-size:40pt;margin:0;color:#1C2F5E;line-height:1.1}.pst .u{font-size:24pt;font-weight:800;color:#1C2F5E;word-break:break-all}
+.pst .qrp{padding:4mm;border:1px solid #ccc;border-radius:10px;background:#fff}.pst .cd{font-size:20pt}.pst .cd b{font-size:44pt;letter-spacing:.08em;display:block}
+.pst ol{text-align:left;font-size:16pt;line-height:1.5;margin:0;padding-left:1.2em}.pst .ft{margin-top:auto;font-size:11pt;color:#555}
 .timing{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;margin:0}
 .timing legend{padding:0 6px}
 .topt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
@@ -83,6 +94,12 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
       <div class="row"><input id="importUrl" class="field" style="flex:1;min-width:220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px" placeholder="https://…/teacher/#t=…"><button class="btn pri">Open</button></div>
       <div id="importErr" class="msg bad" hidden></div>
     </form>
+    <div class="panel pad spread" style="margin-top:16px">
+      <b>Know a teacher who gives quizzes online?</b>
+      <span class="note">QuizPolice is free for every teacher. Send it to a colleague, or put a poster up so students always know where to join.</span>
+      <div class="row"><button class="btn pri" type="button" data-share>Share QuizPolice with a colleague</button><button class="btn" type="button" data-poster>🖨 Print a classroom poster</button></div>
+      <div class="row share-more" hidden><button class="btn" type="button" data-copyapp>Copy the link</button><a class="btn" data-mail target="_blank" rel="noopener">Send by email</a><a class="btn" data-fb target="_blank" rel="noopener">Post on Facebook</a></div>
+    </div>
     <div class="panel pad tipcard" style="margin-top:16px">
       <b>Tips for your next quiz</b>
       <ul>
@@ -197,6 +214,17 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
       <div class="chip c-ok"><span class="n" id="nDone">0</span><span class="l">Submitted</span></div>
       <div class="chip c-time" id="chipTime" hidden><span class="n" id="nTime">0</span><span class="l">Time's up</span></div>
     </div>
+    <div class="panel pad after" id="afterCard" hidden>
+      <div><h2>✅ Quiz finished? Here’s what to do next</h2><span class="note" id="afterWhy"></span></div>
+      <div class="after-g">
+        <a href="#" id="afterCsv"><b>⬇ Download the results</b><span>Names, exits and time away as a spreadsheet (CSV)</span></a>
+        <a href="/tools/quick-grader/" target="_blank" rel="noopener"><b>✔ Check the scores fast</b><span>Quick Grader: tap right or wrong, get each student’s score</span></a>
+        <a href="/tools/transmutation-table/" target="_blank" rel="noopener"><b>🔢 Turn scores into grades</b><span>Transmutation table for any number of items</span></a>
+        <a href="/tools/grade-calculator/" target="_blank" rel="noopener"><b>📊 Update class grades</b><span>Grade calculator with your own categories and weights</span></a>
+        <a href="/tools/exam-seating-chart/" target="_blank" rel="noopener"><b>🪑 Plan the next exam</b><span>Seating chart, so friends don’t sit together</span></a>
+        <a href="/tools/test-set-shuffler/" target="_blank" rel="noopener"><b>🔀 Make test sets A, B, C</b><span>Shuffle the questions for the next quiz</span></a>
+      </div>
+    </div>
     <div class="panel pad row">
       <label class="row" style="gap:8px"><input type="checkbox" id="dStrict"> <b>Lock after</b></label>
       <select id="dMax" class="btn"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option></select>
@@ -220,6 +248,12 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
       <div class="row"><button class="btn" id="rmBtn">Remove from this device</button><button class="btn danger" id="delBtn">Delete this quiz and its results</button></div>
       <div class="note">Delete erases the quiz and all student results everywhere, permanently. Download the CSV first if you need a copy.</div>
     </div>
+    <div class="panel pad spread">
+      <b>Know a teacher who gives quizzes online?</b>
+      <span class="note">QuizPolice is free for every teacher. Send it to a colleague, or put a poster up so students always know where to join.</span>
+      <div class="row"><button class="btn pri" type="button" data-share>Share QuizPolice with a colleague</button><button class="btn" type="button" data-poster>🖨 Print a classroom poster</button></div>
+      <div class="row share-more" hidden><button class="btn" type="button" data-copyapp>Copy the link</button><a class="btn" data-mail target="_blank" rel="noopener">Send by email</a><a class="btn" data-fb target="_blank" rel="noopener">Post on Facebook</a></div>
+    </div>
     <div class="panel pad tipcard">
       <b>Tips for your next quiz</b>
       <ul>
@@ -242,6 +276,7 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
     </div>
   </section>
 </div>
+<div id="posterPrint"></div>
 <script src="/assets/qrcode.min.js"></script>
 <script>
 (()=>{
@@ -386,6 +421,7 @@ async function poll(){
   if(!$('#vDash').hidden) timer=setTimeout(poll, document.hidden?30000:5000);
 }
 const lab={time:['p-time',"Time's up"],ans:['p-ans','Answering'],away:['p-away','Left the quiz'],lock:['p-lock','Locked'],done:['p-done','Submitted'],gone:['p-gone','Offline?']};
+const isDTs=s=>s&&s.platform==='DraftTrail';
 function statusOf(p){ if(p.status==='ans'&&data.server_time-p.last_seen>120000) return 'gone'; return p.status }
 function render(){
   const s=data.session, ps=data.participants;
@@ -396,6 +432,11 @@ function render(){
   renderTiming();
   $('#nAns').textContent=c.ans+c.gone; $('#nAway').textContent=c.away; $('#nLock').textContent=c.lock; $('#nDone').textContent=c.done; $('#nAll').textContent=ps.length;
   $('#noStudents').hidden=!!ps.length;
+  { const tt=Date.now()+(data.server_time-Date.now()), ended=(s.stop_at&&tt>=s.stop_at)||(s.timing==='scheduled'&&s.deadline&&tt>=s.deadline)||(s.timing==='window'&&s.end_at&&tt>=s.end_at);
+    const allIn=ps.length>0&&ps.every(p=>{const x=statusOf(p);return x==='done'||x==='time'});
+    const show=!!(ended||allIn||(s.closed&&ps.length));
+    $('#afterCard').hidden=!show;
+    $('#afterWhy').textContent=allIn?(isDTs(s)?'Everyone has handed in.':'Everyone has submitted.'):ended?'The quiz time has ended.':'The quiz is closed.'; }
   const order={lock:0,away:1,gone:2,ans:3,time:4,done:5};
   const showT=hasTimer(s); document.querySelectorAll('.tcol').forEach(e=>e.hidden=!showT);
   const isDT=s.platform==='DraftTrail'; document.querySelectorAll('.dcol').forEach(e=>e.hidden=!isDT); $('#dtBar').hidden=!isDT;
@@ -459,9 +500,32 @@ $('#previewBtn').onclick=()=>window.open(joinLink(cur.code),'_blank');
 $('#qrTeacherBtn').onclick=()=>{ const box=$('#qrTeacherBox'); box.hidden=!box.hidden; $('#qrTeacherBtn').textContent=box.hidden?'Open on my phone (QR)':'Hide QR';
   if(!box.hidden&&!$('#qrTeacher').firstChild){ try{ new QRCode($('#qrTeacher'),{text:teacherLink(cur),width:170,height:170,correctLevel:QRCode.CorrectLevel.L}) }catch(e){ $('#qrTeacher').textContent='QR not available, use Copy teacher link.' } } };
 $('#copyTeacher').onclick=async()=>{ const l=teacherLink(cur); try{await navigator.clipboard.writeText(l); $('#copyTeacher').textContent='Copied ✓'}catch(e){ prompt('Your private teacher link:',l) } setTimeout(()=>$('#copyTeacher').textContent='Copy teacher link',2000)};
+$('#afterCsv').onclick=e=>{e.preventDefault();$('#csvBtn').click()};
 $('#csvBtn').onclick=()=>{ if(!data) return; const rows=[['Name','Section','Status','Exits','Seconds away','Joined','Time limit ended','Words','Pasted words']].concat(data.participants.map(p=>[p.name,p.section||'',lab[statusOf(p)][1],p.exits,Math.round(p.away_ms/1000),new Date(p.joined_at).toLocaleString(),p.deadline?new Date(p.deadline).toLocaleString():'',p.words||0,p.pasted||0]));
   const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download=`quizpolice-${cur.code}.csv`; a.click()};
+/* ---------- share with a colleague + classroom poster ---------- */
+const APP='https://quizpolice.telarlabs.net/', SHARE_TXT='QuizPolice is a free tool that shows when students leave a Google Forms, Microsoft Forms or Wayground quiz. No accounts, nothing to install. Try it:';
+document.querySelectorAll('[data-mail]').forEach(a=>a.href='mailto:?subject='+encodeURIComponent('A free tool for online quizzes')+'&body='+encodeURIComponent(SHARE_TXT+'\n'+APP));
+document.querySelectorAll('[data-fb]').forEach(a=>a.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(APP));
+document.querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{
+  const more=b.closest('.spread').querySelector('.share-more');
+  if(navigator.share){ try{ await navigator.share({title:'QuizPolice',text:SHARE_TXT,url:APP}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+  more.hidden=false });
+document.querySelectorAll('[data-copyapp]').forEach(b=>b.onclick=async()=>{ try{await navigator.clipboard.writeText(SHARE_TXT+' '+APP); b.textContent='Copied ✓'}catch(e){ prompt('Copy this link:',APP) } setTimeout(()=>b.textContent='Copy the link',2000) });
+function printPoster(){
+  const onDash=!$('#vDash').hidden&&cur, code=onDash?cur.code.replace(/(\d{3})(\d{3})/,'$1 $2'):'', url=onDash?joinLink(cur.code):location.origin+'/join/';
+  const box=$('#posterPrint');
+  box.innerHTML=`<div class="pst"><h1>Taking a quiz?<br>Join here</h1>
+    <div class="qrp" id="pstQr"></div>
+    <div class="u">${esc(location.host)}/join</div>
+    <div class="cd">${code?`Quiz code<b>${esc(code)}</b>`:'Quiz code: <span style="display:inline-block;min-width:60mm;border-bottom:2px solid #111">&nbsp;</span>'}</div>
+    <ol><li>Scan the QR code, or type the address above.</li><li>Enter the quiz code${code?'':' your teacher gives you'}, then your name.</li><li>Keep the quiz page open until you submit. Leaving the quiz is recorded.</li></ol>
+    <div class="ft">QuizPolice · free quiz monitoring for teachers · ${esc(location.host)}</div></div>`;
+  try{ new QRCode(box.querySelector('#pstQr'),{text:url,width:300,height:300,correctLevel:QRCode.CorrectLevel.M}) }catch(e){ box.querySelector('#pstQr').remove() }
+  setTimeout(()=>window.print(),300);
+}
+document.querySelectorAll('[data-poster]').forEach(b=>b.onclick=printPoster);
 function removeLocal(code){ saveStore(store().filter(q=>q.code!==code)) }
 $('#list').onclick=e=>{ const b=e.target.closest('[data-rm]'); if(!b) return;
   if(!confirm('Remove this quiz from this device? The results are not deleted. You can open them again with your teacher link.')) return;
