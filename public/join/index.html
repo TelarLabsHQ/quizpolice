@@ -41,101 +41,183 @@ var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!name
 <title>Join quiz | QuizPolice</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="preconnect" href="https://docs.google.com"><link rel="preconnect" href="https://forms.office.com">
+<script>/* data saver or a very slow connection: skip the web fonts and use the phone's own */
+(function(){var c=navigator.connection||{},lite=c.saveData||/(^|-)2g$/.test(c.effectiveType||'');if(lite){document.documentElement.className+=' lite'}
+else{document.write('<link rel="preload" href="/assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css">')}})();</script>
 <link rel="stylesheet" href="/assets/app.css">
 <style>
+.lite{--f-head:system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",sans-serif}
 .tbadge{font-family:var(--f-head);font-weight:800;font-size:18px;padding:4px 12px;border-radius:999px;background:var(--info-bg);color:var(--info)}
 .tbadge.low{background:var(--warn-bg);color:var(--warn)}.tbadge.crit{background:var(--bad-bg);color:var(--bad)}
 .lobby{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .lobby .count{font-family:var(--f-head);font-weight:800;font-size:56px;line-height:1}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;padding:12px 18px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .waitcard{margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:16px}.waitcard>b{display:block;margin-bottom:10px;font-size:16px}.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wgrid a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--fg);font-weight:700;font-size:15px;background:var(--bg,#F3F5F9)}.wgrid span{display:block;font-size:22px;margin-bottom:4px}.wgrid small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}.wtips{display:block;margin-top:12px;font-weight:700}.wsub{font-size:14px;color:var(--muted);margin:-4px 0 12px}
+.daily{display:flex;align-items:center;gap:12px;border:2px solid #E8A317;background:#FFF8EA;border-radius:14px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--fg)}.daily span{font-size:30px}.daily b{display:block;font-size:16px}.daily small{color:var(--muted);font-size:13px}
+.tline{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
 .early{text-align:center;margin:0}.early a,.lcheck a{font-weight:700}
 .lcheck{text-align:left;background:var(--bg,#F3F5F9);border:1px solid var(--line,#DCE1EA);border-radius:12px;padding:12px 14px;margin-top:6px;max-width:460px;width:100%}.lcheck ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.breathe{margin-top:4px;max-width:460px;width:100%}.brc{width:150px;height:150px;margin:10px auto;border-radius:50%;background:radial-gradient(circle,#CFE0FF,#8FB2F2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#1C2F5E;transform:scale(.6);transition:transform 4s ease-in-out}
+.rcpt{text-align:left;border:1px dashed #9AA6BD;border-radius:12px;padding:12px 14px;margin:12px auto 0;max-width:460px;background:#FBFCFE}.rcpt b.h{display:block;margin-bottom:6px}.rcpt dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:15px}.rcpt dt{color:var(--muted)}.rcpt dd{margin:0;font-weight:700;overflow-wrap:anywhere}.rcpt p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.exl{font-size:13px;color:var(--warn);font-weight:700}
+.langsel{border:1px solid var(--line);background:var(--panel);border-radius:10px;height:36px;padding:0 8px;font-size:14px;max-width:170px}
 </style>
 </head>
 <body>
 <div class="wrap stu">
-  <div class="head"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#1C2F5E"/><path d="M20 11l2.6 5.3 5.8.8-4.2 4.1 1 5.8L20 24.3 14.8 27l1-5.8-4.2-4.1 5.8-.8z" fill="#E8A317"/></svg><b>QuizPolice</b></a></div>
+  <div class="head"><a class="logo" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#1C2F5E"/><path d="M20 11l2.6 5.3 5.8.8-4.2 4.1 1 5.8L20 24.3 14.8 27l1-5.8-4.2-4.1 5.8-.8z" fill="#E8A317"/></svg><b>QuizPolice</b></a>
+    <label><span class="sr" style="position:absolute;left:-9999px" data-i="lang">Language</span><select class="langsel" id="lang" aria-label="Language">
+      <option value="en">🌐 English</option><option value="es">Español</option><option value="pt">Português</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="it">Italiano</option>
+      <option value="ro">Română</option><option value="bg">Български</option><option value="pl">Polski</option><option value="ru">Русский</option><option value="uk">Українська</option><option value="tr">Türkçe</option>
+      <option value="id">Bahasa Indonesia</option><option value="vi">Tiếng Việt</option><option value="fil">Filipino</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ko">한국어</option></select></label></div>
 
   <form class="panel pad" id="codeForm" style="display:flex;flex-direction:column;gap:14px">
-    <h1 style="font-size:24px">Join a quiz</h1>
-    <label class="field"><span>Quiz code from your teacher</span><input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" required></label>
-    <button class="btn pri" style="height:50px">Next</button>
+    <h1 style="font-size:24px" data-i="join_h">Join a quiz</h1>
+    <label class="field"><span data-i="code_l">Quiz code from your teacher</span><input id="code" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123 456" required></label>
+    <button class="btn pri" style="height:50px" data-i="next">Next</button>
     <div id="codeErr" class="msg bad" hidden></div>
-    <p class="note early">Early? Read the <a href="/before-your-quiz/" target="_blank" rel="noopener">quick student checklist</a> or warm up with <a href="/practice/" target="_blank" rel="noopener">a practice game</a>.</p>
+    <p class="note early" data-l="early">Early? Read the <a href="/before-your-quiz/" target="_blank" rel="noopener">quick student checklist</a> or try <a href="/practice/daily-challenge/" target="_blank" rel="noopener">today’s 5-question challenge</a>.</p>
   </form>
 
   <form class="panel pad" id="joinForm" hidden style="display:flex;flex-direction:column;gap:14px">
     <h1 style="font-size:22px" id="jTitle"></h1>
-    <label class="field"><span>Your full name</span><input id="name" autocomplete="name" maxlength="80" required></label>
-    <label class="field" id="secField" hidden><span>Section</span><select id="section"></select></label>
+    <label class="field"><span data-i="name_l">Your full name</span><input id="name" autocomplete="name" maxlength="80" required></label>
+    <label class="field" id="secField" hidden><span data-i="sec_l">Section</span><select id="section"></select></label>
     <div class="msg ok" id="timeNote" hidden></div>
-    <div class="msg info">This quiz is monitored. If you leave this screen, switch apps or open another tab, it is recorded and your teacher sees it<span id="lockNote"></span>. Nothing outside this quiz is monitored.</div>
-    <button class="btn pri" style="height:50px">I understand, start the quiz</button>
+    <div class="msg info"><span data-i="monitored">This quiz is monitored. If you leave this screen, switch apps or open another tab, it is recorded and your teacher sees it. Nothing outside this quiz is monitored.</span> <b id="lockNote"></b></div>
+    <button class="btn pri" style="height:50px" data-i="start_btn">I understand, start the quiz</button>
     <div id="joinErr" class="msg bad" hidden></div>
   </form>
 
   <div class="panel pad lobby" id="lobby" hidden>
     <h1 style="font-size:24px" id="lTitle"></h1>
-    <p class="note" style="margin:0">The exam starts for everyone at <b id="lAt"></b>. Be back on this page before then.</p>
+    <p class="note" style="margin:0" id="lStarts"></p>
     <div class="count" id="lCount">–</div>
     <p class="note" style="margin:0" id="lLen"></p>
-    <div class="lcheck"><b>While you wait</b>
-      <ul><li>Turn on <b>Do Not Disturb</b> so notifications don’t pull you out of the quiz.</li>
-      <li>Close other apps, and plug in your charger if your battery is low.</li>
-      <li>When you finish, press <b>Submit</b> on the quiz, then <b>I’ve submitted</b> here.</li></ul>
-      <p class="note" id="lPlay" style="margin:6px 0 0">Early? Warm up with <a href="/practice/math-sprint/" target="_blank" rel="noopener">Math Sprint</a> or <a href="/practice/geography/" target="_blank" rel="noopener">Geography Practice</a> (opens in a new tab). Come back before the countdown ends.</p>
+    <div class="lcheck"><b data-i="wait_h">While you wait</b>
+      <ul><li data-h="w1">Turn on <b>Do Not Disturb</b> so notifications don’t pull you out of the quiz.</li>
+      <li data-h="w2">Close other apps, and plug in your charger if your battery is low.</li>
+      <li data-h="w3">When you finish, press <b>Submit</b> on the quiz, then <b>I’ve submitted</b> here.</li></ul>
+      <p class="note" id="lPlay" style="margin:6px 0 0" data-l="l_play">Early? Try <a href="/practice/daily-challenge/" target="_blank" rel="noopener">today’s 5-question challenge</a> (opens in a new tab). Come back before the countdown ends.</p>
+    </div>
+    <div class="lcheck breathe"><b data-i="br_h">Feeling nervous?</b>
+      <div class="brc" id="brc" hidden></div>
+      <p class="note" id="brMsg" style="margin:6px 0 8px" data-i="br_p">Slow breathing calms your body before a test. It takes 30 seconds.</p>
+      <button class="btn" type="button" id="brGo" data-i="br_go">Breathe with me</button>
     </div>
   </div>
   <div id="quiz" hidden style="display:flex;flex-direction:column;gap:10px">
-    <div class="panel stubar"><b id="sWho"></b><span class="tbadge" id="sTime" hidden></span><span class="note">Exits: <b id="sExits">0</b><span id="sMax"></span></span><button class="btn pri" id="doneBtn">I've submitted</button></div>
-    <div class="msg bad" id="graceBar" hidden style="font-weight:700;font-size:17px;text-align:center">⏱ Time's up! Press <u>Submit</u> on the quiz now. <span id="graceLeft"></span> left to submit. Your teacher will see it as late.</div>
+    <div class="panel stubar"><b id="sWho"></b><span class="tbadge" id="sTime" hidden></span><span class="note"><span data-i="exits">Exits:</span> <b id="sExits">0</b><span id="sMax"></span> <span class="exl" id="sLeft"></span></span><button class="btn pri" id="doneBtn" data-i="done_btn">I've submitted</button></div>
+    <div class="msg bad" id="graceBar" hidden style="font-weight:700;font-size:17px;text-align:center"></div>
     <iframe class="frame" id="frame" title="Quiz" allow="fullscreen"></iframe>
-    <p class="note">Can't see the quiz? Tell your teacher. Don't open it in another tab, because that counts as leaving.</p>
+    <p class="note" id="cantSee" data-i="cant_see">Can't see the quiz? Tell your teacher. Don't open it in another tab, because that counts as leaving.</p>
   </div>
 
-  <div class="panel pad" id="doneBox" hidden style="text-align:center"><h1 style="font-size:24px">All done</h1><p class="note">Your teacher can see that you finished.</p><div class="bigdone" id="bigDone" hidden><button class="bdx" type="button" id="bdX" aria-label="Close" title="Close">✕</button><div class="bde" aria-hidden="true">🎉</div><b class="bdt">Nice work!</b><p class="bds">Your quiz is done.</p><a class="btn pri bdb" href="/">🏠 Go to QuizPolice homepage</a></div><div class="waitcard"><b>Before you go 👋</b><p class="wsub">Finished early, or heading to your next class? Try a 1-minute challenge now, or come back to it later.</p>
-      <div class="wgrid">
-        <a href="/practice/math-sprint/" target="_blank" rel="noopener"><span>➕</span>Math Sprint<small>60 seconds of quick math</small></a>
-        <a href="/practice/geography/" target="_blank" rel="noopener"><span>🌍</span>Geography<small>Countries and capitals</small></a>
-        <a href="/practice/world-history/" target="_blank" rel="noopener"><span>🏛️</span>World History<small>Which came first?</small></a>
-        <a href="/practice/spot-the-fallacy/" target="_blank" rel="noopener"><span>🧠</span>Spot the Fallacy<small>For older students</small></a>
-      </div>
-      <a class="wtips" href="/guides/how-to-study-for-a-quiz/" target="_blank" rel="noopener">📚 7 study tips for your next quiz →</a><p class="wsub" style="margin:10px 0 0">Free anytime, no sign-up: <b>quizpolice.telarlabs.net/practice</b></p></div></div>
+  <div class="panel pad" id="doneBox" hidden style="text-align:center"><h1 style="font-size:24px" id="doneH" data-i="all_done">All done</h1><p class="note" id="doneP" data-i="teacher_sees">Your teacher can see that you finished.</p>
+    <div class="rcpt" id="rcpt" hidden><b class="h" data-i="rc_h">Your submission receipt</b><dl><dt data-i="rc_quiz">Quiz</dt><dd id="rcQ"></dd><dt data-i="rc_name">Name</dt><dd id="rcN"></dd><dt data-i="rc_time">Submitted</dt><dd id="rcT"></dd><dt data-i="rc_exits">Exits</dt><dd id="rcE"></dd><dt data-i="rc_code">Quiz code</dt><dd id="rcC"></dd></dl><p data-i="rc_note">Take a screenshot to keep this as proof that you submitted.</p></div>
+    <div class="bigdone" id="bigDone" hidden><button class="bdx" type="button" id="bdX" aria-label="Close" title="Close">✕</button><div class="bde" aria-hidden="true">🎉</div><b class="bdt" data-i="nice">Nice work!</b><p class="bds" data-i="done_sub">Your quiz is done.</p><a class="btn pri bdb" href="/" data-i="home">🏠 Go to QuizPolice homepage</a></div>
+    <div class="waitcard"><b data-i="before_go">Before you go 👋</b><p class="wsub" data-i="wsub">Finished early, or heading to your next class? Try a 1-minute challenge now, or come back to it later.</p>
+      <a class="daily" href="/practice/daily-challenge/" target="_blank" rel="noopener"><span>🔥</span><div><b data-i="daily_h">Today’s 5-question challenge</b><small data-i="daily_s">Math, geography, history and logic. Keep your streak going.</small></div></a>
+      <div class="wgrid" id="wgrid"></div>
+      <a class="wtips" href="/guides/how-to-study-for-a-quiz/" target="_blank" rel="noopener" data-i="tips">📚 7 study tips for your next quiz →</a><p class="wsub" style="margin:10px 0 0"><span data-i="free">Free anytime, no sign-up:</span> <b>quizpolice.telarlabs.net/practice</b></p>
+      <a class="tline" href="/" data-i="tline">Are you a teacher? QuizPolice is free for your own quizzes →</a></div></div>
 </div>
 
 <div class="overlay" id="doneOv" hidden>
   <div class="panel alertbox" role="alertdialog" aria-labelledby="dT">
-    <h2 id="dT">Did you press Submit on the quiz?</h2>
-    <p>Only finish here after your answers were submitted on the quiz itself.</p>
-    <button class="btn pri" id="dYes" style="height:46px;min-width:200px">Yes, I'm done</button>
-    <button class="btn" id="dNo" style="height:46px;min-width:200px">Not yet</button>
+    <h2 id="dT" data-i="d_t">Did you press Submit on the quiz?</h2>
+    <p data-i="d_p">Only finish here after your answers were submitted on the quiz itself.</p>
+    <button class="btn pri" id="dYes" style="height:46px;min-width:200px" data-i="d_yes">Yes, I'm done</button>
+    <button class="btn" id="dNo" style="height:46px;min-width:200px" data-i="d_no">Not yet</button>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 <div class="overlay" id="timeOv" hidden>
   <div class="panel alertbox" role="alertdialog" aria-labelledby="tT">
     <div class="big" style="color:#4b3a8c">⏱</div>
-    <h2 id="tT">Time's up</h2>
-    <p>The time for this quiz has ended, and your teacher can see it. <b>Don't close or refresh this page:</b> if your teacher gives you more time, your answers come back. If you already pressed Submit on the quiz, tap the button below.</p>
-    <button class="btn pri" id="tDone" style="height:46px;min-width:220px">I already submitted</button>
-    <p class="note" style="font-size:14px">Didn't submit? Ask your teacher for more time.</p>
+    <h2 id="tT" data-i="tu">Time's up</h2>
+    <p id="tP" data-h="tu_p">The time for this quiz has ended, and your teacher can see it. <b>Don't close or refresh this page:</b> if your teacher gives you more time, your answers come back. If you already pressed Submit on the quiz, tap the button below.</p>
+    <button class="btn pri" id="tDone" style="height:46px;min-width:220px" data-i="tu_btn">I already submitted</button>
+    <p class="note" style="font-size:14px" data-i="tu_note">Didn't submit? Ask your teacher for more time.</p>
   </div>
 </div>
 <div class="overlay" id="warnOv" hidden>
   <div class="panel alertbox" role="alertdialog" aria-labelledby="wT">
     <div class="big" id="wNum">1</div>
-    <h2 id="wT">You left the quiz</h2>
-    <p id="wMsg">This was reported to your teacher.</p>
-    <button class="btn pri" id="wOk" style="height:46px;min-width:180px">Back to the quiz</button>
+    <h2 id="wT"></h2>
+    <p id="wMsg"></p>
+    <button class="btn pri" id="wOk" style="height:46px;min-width:180px"></button>
   </div>
 </div>
 <script>
+/* ---- language: English is built in; other languages load a small file only when needed ---- */
+const LANGS=['en','es','pt','fr','de','it','ro','bg','pl','ru','uk','tr','id','vi','fil','hi','zh','ja','ko'];
+const EN={
+ lang:'Language', join_h:'Join a quiz', code_l:'Quiz code from your teacher', next:'Next',
+ early:'Early? Read the [quick student checklist] or try [today’s 5-question challenge].',
+ name_l:'Your full name', sec_l:'Section',
+ monitored:'This quiz is monitored. If you leave this screen, switch apps or open another tab, it is recorded and your teacher sees it. Nothing outside this quiz is monitored.',
+ lock_note:'After {n} exits, your quiz locks until your teacher unlocks it.',
+ start_btn:'I understand, start the quiz',
+ closed:'This quiz is closed.', opens:'This quiz opens on {when}. Come back then.',
+ t_sched:'Scheduled exam: starts {when} and lasts {len}. It ends at {end} for everyone.',
+ t_window:'Open until {when}.', t_once:'Once you start, you have {len}.', t_timer:'The timer starts when you press Start.',
+ min_1:'1 minute', min_n:'{n} minutes', hr_1:'1 hour', hr_n:'{n} hours', hm:'{h} h {m} min',
+ l_starts:'The exam starts for everyone at {at}. Be back on this page before then.', l_lasts:'The exam lasts {len}.',
+ wait_h:'While you wait', w1:'Turn on <b>Do Not Disturb</b> so notifications don’t pull you out of the quiz.',
+ w2:'Close other apps, and plug in your charger if your battery is low.', w3:'When you finish, press <b>Submit</b> on the quiz, then <b>I’ve submitted</b> here.',
+ l_play:'Early? Try [today’s 5-question challenge] (opens in a new tab). Come back before the countdown ends.',
+ br_h:'Feeling nervous?', br_p:'Slow breathing calms your body before a test. It takes 30 seconds.', br_go:'Breathe with me',
+ br_in:'Breathe in', br_hold:'Hold', br_out:'Breathe out', br_done:'Well done. You’re ready.',
+ started:'⏰ Your exam has started!',
+ exits:'Exits:', of:' of {n}', left_1:'1 more and your quiz locks', left_n:'{n} more and your quiz locks', done_btn:'I’ve submitted',
+ grace:'⏱ Time’s up! Press Submit on the quiz now. {t} left to submit. Your teacher will see it as late.',
+ badge_left:'⏱ {t} left', badge_up:'⏱ Time’s up', badge_now:'⏱ Submit now! {t}',
+ cant_see:'Can’t see the quiz? Tell your teacher. Don’t open it in another tab, because that counts as leaving.',
+ toast5:'5 minutes left. Finish up and press Submit on the quiz.', toast1:'1 minute left! Press Submit on the quiz now.',
+ more_time:'Your teacher gave you more time. Your answers are still there.',
+ d_t:'Did you press Submit on the quiz?', d_p:'Only finish here after your answers were submitted on the quiz itself.', d_yes:'Yes, I’m done', d_no:'Not yet',
+ tu:'Time’s up', tu_p:'The time for this quiz has ended, and your teacher can see it. <b>Don’t close or refresh this page:</b> if your teacher gives you more time, your answers come back. If you already pressed Submit on the quiz, tap the button below.',
+ tu_btn:'I already submitted', tu_note:'Didn’t submit? Ask your teacher for more time.',
+ w_left:'You left the quiz', w_locked:'Quiz locked', w_reported:'This was reported to your teacher.',
+ w_lock_after:'Your quiz locks after {n} exits.', w_left_1:'One more exit and your quiz locks.', w_left_n:'{n} more exits and your quiz locks.',
+ w_locked_msg:'You left {n} times. Ask your teacher to unlock your quiz. This page will continue by itself once you’re unlocked.', back:'Back to the quiz',
+ all_done:'All done', teacher_sees:'Your teacher can see that you finished.',
+ rc_h:'Your submission receipt', rc_quiz:'Quiz', rc_name:'Name', rc_time:'Submitted', rc_exits:'Exits', rc_code:'Quiz code', rc_note:'Take a screenshot to keep this as proof that you submitted.',
+ nice:'Nice work!', done_sub:'Your quiz is done.', home:'🏠 Go to QuizPolice homepage',
+ before_go:'Before you go 👋', wsub:'Finished early, or heading to your next class? Try a 1-minute challenge now, or come back to it later.',
+ daily_h:'Today’s 5-question challenge', daily_s:'Math, geography, history and logic. Keep your streak going.',
+ g_math:'60 seconds of quick math', g_pct:'Percentages and estimates', g_geo:'Countries and capitals', g_hist:'Which came first?', g_fal:'For older students', g_fc:'Make your own flash cards',
+ tips:'📚 7 study tips for your next quiz →', free:'Free anytime, no sign-up:', tline:'Are you a teacher? QuizPolice is free for your own quizzes →',
+ net:'Connection problem. Retrying… Keep answering, your quiz is not affected.', neterr:'Network problem. Please try again.',
+ dt_h:'Handed in', dt_p:'Your teacher received your writing.', dt_note:'Write in the box above. When you finish, tap Hand in my writing. Don’t open other tabs or apps: that counts as leaving.',
+ dt_left:'You left the writing page', dt_locked:'Writing locked', dt_back:'Back to writing', dt_auto:'The time for this task has ended. Your writing was handed in automatically, and your teacher can see it.',
+ dt_more:'Your teacher gave you more time. Keep writing.'
+};
+let L=EN, LC='en';
+const t=(k,v)=>{let s=(L[k]!=null?L[k]:EN[k])||k; if(v) for(const x in v) s=s.split('{'+x+'}').join(v[x]); return s};
+function applyLang(){ document.documentElement.lang=LC;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
+  document.querySelectorAll('[data-l]').forEach(e=>{ if(!e._a) e._a=[...e.querySelectorAll('a')].map(a=>a.cloneNode(false)); let k=0;
+    const parts=t(e.dataset.l).split(/\[([^\]]*)\]/); e.textContent='';
+    parts.forEach((p,j)=>{ if(j%2){ const a=(e._a[k++]||document.createElement('a')).cloneNode(false); a.textContent=p; e.append(a) } else e.append(p) }) });
+  if(window.QP_relang) window.QP_relang() }
+function setLang(code,save){ if(save){ try{localStorage.setItem('quizpolice.lang',code)}catch(e){} }
+  if(code==='en'){ L=EN; LC='en'; applyLang(); return }
+  const s=document.createElement('script'); s.src='/assets/i18n/'+code+'.js?v=1'; s.onload=()=>{ if(window.QPL&&window.QPL[code]){ L=window.QPL[code]; LC=code; applyLang() } }; document.head.append(s) }
+(function(){ let c=null; try{c=localStorage.getItem('quizpolice.lang')}catch(e){}
+  if(!c){ for(const l of (navigator.languages||[navigator.language||'en'])){ const b=String(l).toLowerCase().split('-')[0], m=b==='tl'?'fil':b; if(LANGS.includes(m)){ c=m; break } } }
+  c=c&&LANGS.includes(c)?c:'en'; document.getElementById('lang').value=c; if(c!=='en') setLang(c,false);
+  document.getElementById('lang').onchange=function(){ setLang(this.value,true) } })();
+</script>
+<script>
 (()=>{
 const $=s=>document.querySelector(s);
-const api=async(path,opt={})=>{let r; try{ r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',...(opt.headers||{})}}) }catch(e){ const er=new Error('Network problem. Please try again.'); er.status=0; throw er }
-  let d={}; try{d=await r.json()}catch(e){} if(!r.ok){const er=new Error(d.error||'Network problem. Please try again.'); er.status=r.status; throw er} return d};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(path,opt={})=>{let r; try{ r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',...(opt.headers||{})}}) }catch(e){ const er=new Error(t('neterr')); er.status=0; throw er }
+  let d={}; try{d=await r.json()}catch(e){} if(!r.ok){const er=new Error(d.error||t('neterr')); er.status=r.status; throw er} return d};
 const TK='quizpolice.student.v1', OB='quizpolice.outbox.v1';
 // Connection problems: keep the student's place, queue what happened, and send it when the server is back.
 const temp=e=>!e.status||e.status>=500;
@@ -143,8 +225,8 @@ let outbox=[]; try{ outbox=JSON.parse(sessionStorage.getItem(OB)||'[]') }catch(e
 const saveOB=()=>{ try{ sessionStorage.setItem(OB,JSON.stringify(outbox)) }catch(e){} };
 function netBar(on){ let b=$('#netBar'); if(!b){ b=document.createElement('div'); b.id='netBar'; b.setAttribute('role','status');
     b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;padding:10px 16px;border-radius:12px;background:#3a2a05;color:#ffe3a3;font-weight:700;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw;text-align:center';
-    b.textContent='Connection problem. Retrying… Keep answering, your quiz is not affected.'; document.body.appendChild(b) }
-  b.hidden=!on }
+    document.body.appendChild(b) }
+  b.textContent=t('net'); b.hidden=!on }
 let flushing=false;
 async function flush(){ if(flushing||!token||!outbox.length) return; flushing=true;
   try{ while(outbox.length){ const q=outbox[0];
@@ -157,20 +239,23 @@ setInterval(flush,5000);
 // after handing in, forget the student only once everything queued has reached the teacher
 let endAfter=false;
 function finishLater(){ if(outbox.length){ endAfter=true; return } try{sessionStorage.removeItem(TK);sessionStorage.removeItem(OB)}catch(e){} token=null }
-let token=null, me={status:'ans',exits:0}, quiz=null, away=false, pending=false, poller=0;
+let token=null, me={status:'ans',exits:0}, quiz=null, away=false, pending=false, poller=0, info={name:'',title:'',code:''};
 
-const when=t=>new Date(t).toLocaleString([], {weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-const hm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-const mins=m=>m>=60?(m%60?`${Math.floor(m/60)} h ${m%60} min`:`${m/60} hour${m>60?'s':''}`):`${m} minute${m===1?'':'s'}`;
+const loc=()=>LC==='fil'?'fil-PH':LC;
+const when=t0=>new Date(t0).toLocaleString(loc(), {weekday:'long',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const hm=t0=>new Date(t0).toLocaleTimeString(loc(), {hour:'numeric',minute:'2-digit'});
+const mins=m=>m>=60?(m%60?t('hm',{h:Math.floor(m/60),m:m%60}):(m===60?t('hr_1'):t('hr_n',{n:m/60}))):(m===1?t('min_1'):t('min_n',{n:m}));
 const dur=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 let skew=0, T=null, warned={}, frameSrc='';
 const tnow=()=>Date.now()+skew;
 function timingNote(q){
-  if(q.timing==='scheduled') return `Scheduled exam: starts ${when(q.start_at)} and lasts ${mins(q.limit_min)}. It ends at ${hm(q.start_at+q.limit_min*60000)} for everyone.`;
-  if(q.timing==='window') return `Open until ${when(q.end_at)}.${q.limit_min?` Once you start, you have ${mins(q.limit_min)}.`:''}`;
-  if(q.limit_min) return `Once you start, you have ${mins(q.limit_min)}. The timer starts when you press Start.`;
+  if(q.timing==='scheduled') return t('t_sched',{when:when(q.start_at),len:mins(q.limit_min),end:hm(q.start_at+q.limit_min*60000)});
+  if(q.timing==='window') return t('t_window',{when:when(q.end_at)})+(q.limit_min?' '+t('t_once',{len:mins(q.limit_min)}):'');
+  if(q.limit_min) return t('t_once',{len:mins(q.limit_min)})+' '+t('t_timer');
   return '';
 }
+function joinTexts(){ if(!quiz) return; const tn=timingNote(quiz); $('#timeNote').hidden=!tn; $('#timeNote').textContent=tn;
+  $('#lockNote').textContent=quiz.strict?t('lock_note',{n:quiz.max_exits}):''; }
 const params=new URLSearchParams(location.search);
 if(params.get('c')) $('#code').value=params.get('c');
 
@@ -179,13 +264,12 @@ try{ const saved=JSON.parse(sessionStorage.getItem(TK)); if(saved&&saved.token){
 
 $('#codeForm').onsubmit=async e=>{e.preventDefault(); $('#codeErr').hidden=true;
   const code=$('#code').value.replace(/\D/g,'');
-  try{ quiz=await api('quiz/'+code); if(quiz.closed) throw new Error('This quiz is closed.');
-    if(quiz.block==='not_open') throw new Error(`This quiz opens on ${when(quiz.start_at)}. Come back then.`);
+  try{ quiz=await api('quiz/'+code); if(quiz.closed) throw new Error(t('closed'));
+    if(quiz.block==='not_open') throw new Error(t('opens',{when:when(quiz.start_at)}));
     if(quiz.block) throw new Error(quiz.block);
-    const tn=timingNote(quiz); $('#timeNote').hidden=!tn; $('#timeNote').textContent=tn;
+    joinTexts();
     $('#jTitle').textContent=quiz.title; $('#codeForm').hidden=true; $('#joinForm').hidden=false;
-    if(quiz.sections.length){ $('#secField').hidden=false; $('#section').innerHTML=quiz.sections.map(s=>`<option>${s.replace(/</g,'&lt;')}</option>`).join('') }
-    $('#lockNote').textContent=quiz.strict?`. After ${quiz.max_exits} exit${quiz.max_exits>1?'s':''}, your quiz locks until your teacher unlocks it`:'';
+    if(quiz.sections.length){ $('#secField').hidden=false; $('#section').innerHTML=quiz.sections.map(s=>`<option>${esc(s)}</option>`).join('') }
     $('#name').focus();
   }catch(err){ $('#codeErr').textContent=err.message; $('#codeErr').hidden=false }};
 
@@ -202,14 +286,15 @@ async function resume(){ try{ const d=await api('me',{headers:{'x-student-token'
 function start(d){
   $('#codeForm').hidden=true; $('#joinForm').hidden=true;
   me={status:d.status,exits:d.exits}; quiz={...(quiz||{}),max_exits:d.max_exits,strict:d.strict};
-  if(d.status==='done'){ $('#doneBox').hidden=false; return }
+  info={name:d.name||'',title:d.title||(quiz&&quiz.title)||'',code:d.code||(quiz&&quiz.code)||params.get('c')||''};
+  if(d.status==='done'){ showDone(); return }
   setTiming(d); frameSrc=d.embed_url;
   DT=d.platform==='DraftTrail';
   if(DT){ const u=new URL(d.embed_url); DTO=u.origin; u.searchParams.set('embed','1'); u.searchParams.set('s',d.code||''); u.searchParams.set('n',d.name||''); u.searchParams.set('po',location.origin); frameSrc=u.toString();
-    $('#doneBtn').hidden=true; $('#frame').title='Writing'; document.querySelector('#quiz > p.note').textContent="Write in the box above. When you finish, tap Hand in my writing. Don't open other tabs or apps: that counts as leaving.";
+    $('#doneBtn').hidden=true; $('#frame').title='Writing'; $('#cantSee').dataset.i='dt_note'; $('#cantSee').textContent=t('dt_note');
     if(d.status==='done'&&d.essay_auto){ me.status='done'; showAutoDone(); } }
   $('#sWho').textContent=d.name||''; $('#lTitle').textContent=d.title||'';
-  $('#sMax').textContent=d.strict?` of ${d.max_exits}`:''; showExits();
+  showExits();
   tick(); setInterval(tick,1000);
   if(d.status==='lock') showWarn();
   if(d.status==='time') showTimeUp();
@@ -220,15 +305,15 @@ function start(d){
 let DT=false, DTO='', lastProg=0, progQ=null, snapT=0;
 const toDT=m=>{ try{ $('#frame').contentWindow.postMessage({src:'quizpolice',...m},DTO) }catch(e){} };
 async function sendEssay(rec,final,auto){ if(!token) return; try{ const d=await api('me/essay',{method:'POST',headers:{'x-student-token':token},body:JSON.stringify({rec,final,auto})}); return d }catch(e){ return null } }
-function showAutoDone(){ $('#frame').hidden=true; $('#warnOv').hidden=true; $('#timeOv').hidden=false; $('#tT').textContent="Time's up";
-  $('#timeOv p').textContent='The time for this task has ended. Your writing was handed in automatically, and your teacher can see it.'; $('#tDone').hidden=true; $('#sTime').textContent="⏱ Time's up"; }
+function showAutoDone(){ $('#frame').hidden=true; $('#warnOv').hidden=true; $('#timeOv').hidden=false; $('#tT').textContent=t('tu');
+  $('#tP').textContent=t('dt_auto'); $('#tDone').hidden=true; $('#sTime').textContent=t('badge_up'); }
 addEventListener('message',async e=>{ if(!DT||e.origin!==DTO||!e.data||e.data.src!=='drafttrail') return; const m=e.data;
   if(m.type==='progress'||m.type==='ready'){ progQ=m; const n=Date.now(); if(n-lastProg>20000){ lastProg=n; send('progress',''); } }
   if(m.type==='paste') send('paste','',{words:m.words});
   if(m.type==='snapshot'&&me.status!=='done') sendEssay(m.rec,false,false);
   if(m.type==='submit'){ finishing=true; const r=await sendEssay(m.rec,true,m.auto); me.status='done';
     if(m.auto){ showAutoDone(); }
-    else { clearInterval(poller); $('#quiz').hidden=true; $('#doneBox').hidden=false; nextCard(); $('#doneBox h1').textContent='Handed in'; $('#doneBox .note').textContent='Your teacher received your writing.'; finishLater(); }
+    else { clearInterval(poller); $('#quiz').hidden=true; showDone(); finishLater(); }
     finishing=false; } });
 setInterval(()=>{ if(DT&&token&&me.status!=='done'&&!$('#quiz').hidden) toDT({type:'snapshot'}) },60000);
 function setTiming(d){ if(d.server_time) skew=d.server_time-Date.now(); T={timing:d.timing,start_at:d.start_at,limit_min:d.limit_min,deadline:d.deadline,grace_s:d.grace_s}; }
@@ -236,28 +321,30 @@ let baseTitle='';document.addEventListener('visibilitychange',()=>{ if(!document
 function inLobby(){ return T&&T.timing==='scheduled'&&T.start_at&&tnow()<T.start_at }
 function tick(){
   if(!T||me.status==='done') return;
-  if(inLobby()){ $('#quiz').hidden=true; $('#lobby').hidden=false; $('#lAt').textContent=hm(T.start_at);
-    $('#lCount').textContent=dur(T.start_at-tnow()); $('#lLen').textContent=`The exam lasts ${mins(T.limit_min)}.`;
+  if(inLobby()){ $('#quiz').hidden=true; $('#lobby').hidden=false;
+    $('#lStarts').innerHTML=esc(t('l_starts',{at:'\u0001'})).replace('\u0001','<b>'+esc(hm(T.start_at))+'</b>');
+    $('#lCount').textContent=dur(T.start_at-tnow()); $('#lLen').textContent=t('l_lasts',{len:mins(T.limit_min)});
     $('#lPlay').hidden=T.start_at-tnow()<180000; return; }
-  if(!$('#lobby').hidden){ if(document.hidden){ baseTitle=baseTitle||document.title; document.title='⏰ Your exam has started!'; } }
+  if(!$('#lobby').hidden){ if(document.hidden){ baseTitle=baseTitle||document.title; document.title=t('started'); } }
   if(!$('#lobby').hidden||$('#quiz').hidden){ $('#lobby').hidden=true; $('#quiz').hidden=false; }
   if(frameSrc&&!$('#frame').src) $('#frame').src=frameSrc;
   const b=$('#sTime');
   if(!T.deadline){ b.hidden=true; return; }
-  const left=T.deadline-tnow(); b.hidden=false; b.textContent='⏱ '+dur(left)+' left';
+  const left=T.deadline-tnow(); b.hidden=false; b.textContent=t('badge_left',{t:dur(left)});
   b.className='tbadge'+(left<=60000?' crit':left<=300000?' low':'');
-  if(left<=300000&&left>60000&&!warned[5]&&T.limit_min>=10){ warned[5]=1; toast('5 minutes left. Finish up and press Submit on the quiz.'); }
-  if(left<=60000&&left>0&&!warned[1]){ warned[1]=1; toast('1 minute left! Press Submit on the quiz now.'); }
+  if(left<=300000&&left>60000&&!warned[5]&&T.limit_min>=10){ warned[5]=1; toast(t('toast5')); }
+  if(left<=60000&&left>0&&!warned[1]){ warned[1]=1; toast(t('toast1')); }
   const grace=(T.grace_s??60)*1000;
-  if(DT&&left<=0&&me.status!=='done'){ if(!warned.collect){ warned.collect=1; toDT({type:'collect'}); } b.textContent="⏱ Time's up"; b.className='tbadge crit'; return; }
-  if(left<=0&&left>-grace&&me.status==='ans'){ b.textContent='⏱ Submit now! '+dur(left+grace); b.className='tbadge crit';
-    if(!warned[0]){ warned[0]=1; $('#graceBar').hidden=false; } $('#graceLeft').textContent=dur(left+grace); return; }
+  if(DT&&left<=0&&me.status!=='done'){ if(!warned.collect){ warned.collect=1; toDT({type:'collect'}); } b.textContent=t('badge_up'); b.className='tbadge crit'; return; }
+  if(left<=0&&left>-grace&&me.status==='ans'){ b.textContent=t('badge_now',{t:dur(left+grace)}); b.className='tbadge crit';
+    $('#graceBar').hidden=false; $('#graceBar').textContent=t('grace',{t:dur(left+grace)}); return; }
   if(left<=-grace&&me.status!=='time'&&me.status!=='done'){ me.status='time'; $('#graceBar').hidden=true; showTimeUp(); check(); }
 }
-let toastT=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,6000); }
-function showTimeUp(){ $('#frame').hidden=true; $('#warnOv').hidden=true; $('#timeOv').hidden=false; $('#sTime').textContent="⏱ Time's up"; }
-$('#tDone').onclick=async()=>{ finishing=true; await send('done'); me.status='done'; clearInterval(poller); $('#timeOv').hidden=true; $('#quiz').hidden=true; $('#doneBox').hidden=false; nextCard(); finishLater() };
-function showExits(){ $('#sExits').textContent=me.exits }
+let toastT=0; function toast(m){ const el=$('#toast'); el.textContent=m; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true,6000); }
+function showTimeUp(){ $('#frame').hidden=true; $('#warnOv').hidden=true; $('#timeOv').hidden=false; $('#sTime').textContent=t('badge_up'); }
+$('#tDone').onclick=async()=>{ finishing=true; await send('done'); me.status='done'; clearInterval(poller); $('#timeOv').hidden=true; $('#quiz').hidden=true; showDone(); finishLater() };
+function showExits(){ $('#sExits').textContent=me.exits; $('#sMax').textContent=quiz&&quiz.strict?t('of',{n:quiz.max_exits}):'';
+  const r=quiz&&quiz.strict?quiz.max_exits-me.exits:0; $('#sLeft').textContent=quiz&&quiz.strict&&me.exits>0&&r>0?'· '+(r===1?t('left_1'):t('left_n',{n:r})):''; }
 async function send(kind,how,extra){ if(!token) return; if(kind==='progress'&&progQ) extra={words:progQ.words,pasted:progQ.pasted};
   const b={kind,how,...(extra||{})};
   if(outbox.length&&kind!=='progress'){ outbox.push({b,at:Date.now()}); saveOB(); flush(); return }
@@ -265,8 +352,8 @@ async function send(kind,how,extra){ if(!token) return; if(kind==='progress'&&pr
 async function check(){ if(!token) return; try{ const d=await api('me',{headers:{'x-student-token':token}}); if(!outbox.length) netBar(false); const was=me.status; me.status=d.status; me.exits=d.exits; setTiming(d); showExits();
   if(was==='lock'&&d.status==='ans'){ $('#warnOv').hidden=true; $('#frame').hidden=false }
   if(d.status==='time') showTimeUp();
-  if(DT&&was==='done'&&d.status==='ans'){ me.status='ans'; $('#timeOv').hidden=true; $('#frame').hidden=false; warned={}; toDT({type:'reopen'}); toast('Your teacher gave you more time. Keep writing.'); }
-  if(was==='time'&&d.status==='ans'){ $('#timeOv').hidden=true; $('#frame').hidden=false; $('#graceBar').hidden=true; warned={}; toast('Your teacher gave you more time. Your answers are still there.'); }
+  if(DT&&was==='done'&&d.status==='ans'){ me.status='ans'; $('#timeOv').hidden=true; $('#frame').hidden=false; warned={}; toDT({type:'reopen'}); toast(t('dt_more')); }
+  if(was==='time'&&d.status==='ans'){ $('#timeOv').hidden=true; $('#frame').hidden=false; $('#graceBar').hidden=true; warned={}; toast(t('more_time')); }
   if(d.status==='lock'&&was!=='lock') showWarn(); }catch(e){ if(temp(e)) netBar(true) } }
 
 // ---- detection ----
@@ -279,9 +366,10 @@ addEventListener('focus',()=>back());
 
 function showWarn(){
   const locked=me.status==='lock';
-  $('#wNum').textContent=me.exits; $('#wT').textContent=locked?(DT?'Writing locked':'Quiz locked'):(DT?'You left the writing page':'You left the quiz'); $('#wOk').textContent=DT?'Back to writing':'Back to the quiz';
-  $('#wMsg').textContent=locked?`You left ${me.exits} times. Ask your teacher to unlock your quiz. This page will continue by itself once you're unlocked.`
-    :`This was reported to your teacher.${quiz&&quiz.strict?` Your quiz locks after ${quiz.max_exits} exits.`:''}`;
+  $('#wNum').textContent=me.exits; $('#wT').textContent=locked?(DT?t('dt_locked'):t('w_locked')):(DT?t('dt_left'):t('w_left')); $('#wOk').textContent=DT?t('dt_back'):t('back');
+  const r=quiz&&quiz.strict?quiz.max_exits-me.exits:0;
+  $('#wMsg').textContent=locked?t('w_locked_msg',{n:me.exits})
+    :t('w_reported')+(quiz&&quiz.strict?' '+(r===1?t('w_left_1'):r>1?t('w_left_n',{n:r}):t('w_lock_after',{n:quiz.max_exits})):'');
   $('#wOk').hidden=locked; $('#frame').hidden=locked; $('#warnOv').hidden=false;
   if(locked){ clearInterval(poller); poller=setInterval(check,6000) }
 }
@@ -290,10 +378,41 @@ let finishing=false;
 $('#doneBtn').onclick=()=>{ $('#doneOv').hidden=false };
 $('#dNo').onclick=()=>{ $('#doneOv').hidden=true; $('#frame').focus() };
 $('#dYes').onclick=async()=>{ finishing=true; me.status='done'; $('#doneOv').hidden=true;
-  await send('done'); clearInterval(poller); $('#quiz').hidden=true; $('#doneBox').hidden=false; nextCard(); finishLater() };
+  await send('done'); clearInterval(poller); $('#quiz').hidden=true; showDone(); finishLater() };
+
+// ---- finished: receipt, then practice games matched to the quiz subject ----
+let doneAt=0;
+function showDone(){ $('#doneBox').hidden=false; doneAt=doneAt||Date.now(); fillDone(); nextCard() }
+function fillDone(){
+  if(DT){ $('#doneH').dataset.i='dt_h'; $('#doneP').dataset.i='dt_p' }
+  $('#doneH').textContent=t($('#doneH').dataset.i); $('#doneP').textContent=t($('#doneP').dataset.i);
+  if(info.name||info.title){ $('#rcpt').hidden=false; $('#rcQ').textContent=info.title||'–'; $('#rcN').textContent=info.name||'–';
+    $('#rcT').textContent=new Date(doneAt).toLocaleString(loc(),{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
+    $('#rcE').textContent=String(me.exits||0); $('#rcC').textContent=String(info.code||'').replace(/(\d{3})(\d{3})/,'$1 $2')||'–'; }
+  const G={math:['/practice/math-sprint/','➕','Math Sprint','g_math'],pct:['/practice/percent-sprint/','％','Percent Sprint','g_pct'],geo:['/practice/geography/','🌍','Geography','g_geo'],
+    hist:['/practice/world-history/','🏛️','World History','g_hist'],fal:['/practice/spot-the-fallacy/','🧠','Spot the Fallacy','g_fal'],fc:['/practice/flashcards/','🃏','Flash Cards','g_fc']};
+  const tl=(info.title||'').toLowerCase(), has=re=>re.test(tl);
+  let order=['math','geo','hist','fal'];
+  if(has(/math|algebra|geometr|arith|calcul|statist|number|fraction|mate|матем|toán|matematik|数学|수학|गणित/)) order=['math','pct','fc','geo'];
+  else if(has(/hist|ancient|civili|war|ист|lịch|sejarah|kasaysayan|历史|歷史|역사|इतिहास/)) order=['hist','geo','fc','fal'];
+  else if(has(/geo|social|araling|map|world|countr|capital|земеп|địa|地理|지리/)) order=['geo','hist','fc','math'];
+  else if(has(/logic|philos|critical|debate|ethic|argument|rhetoric|lógic|logik|логик|論理|논리/)) order=['fal','hist','fc','math'];
+  else if(has(/econ|business|finance|account|percent|stat/)) order=['pct','math','fal','fc'];
+  else if(has(/english|science|biology|chem|physic|reading|language|vocab|filipino|spanish|french/)) order=['fc','math','geo','hist'];
+  $('#wgrid').innerHTML=order.map(k=>{const g=G[k];return `<a href="${g[0]}" target="_blank" rel="noopener"><span>${g[1]}</span>${g[2]}<small>${esc(t(g[3]))}</small></a>`}).join('');
+}
+window.QP_relang=()=>{ joinTexts(); showExits(); if(!$('#doneBox').hidden) fillDone(); if(!$('#warnOv').hidden) showWarn(); if(!$('#lobby').hidden) tick();
+  if(DT){ $('#cantSee').textContent=t('dt_note') } if(!brOn) $('#brMsg').textContent=t('br_p'); const nb=$('#netBar'); if(nb) nb.textContent=t('net') };
+
+// ---- 30-second calm breathing in the waiting room (4 in, 4 hold, 4 out, 4 hold, twice) ----
+let brOn=false;
+$('#brGo').onclick=()=>{ if(brOn) return; brOn=true; const c=$('#brc'), m=$('#brMsg'); c.hidden=false; $('#brGo').hidden=true;
+  const steps=[['br_in',1],['br_hold',1],['br_out',.6],['br_hold',.6]]; let k=0;
+  const step=()=>{ if(k>=8){ c.hidden=true; m.textContent=t('br_done'); $('#brGo').hidden=false; brOn=false; return }
+    const s=steps[k%4]; c.textContent=t(s[0]); c.style.transform='scale('+s[1]+')'; m.textContent=''; k++; setTimeout(step,4000) };
+  step() };
 })();
 </script>
-
 <style>.bigdone{position:relative;margin:18px 0 4px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,#EEF3FF,#fff);padding:46px 20px 34px;min-height:66vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;animation:bdin .4s ease-out}
 .bigdone[hidden]{display:none}.bde{font-size:72px;line-height:1}.bdt{font-size:30px;font-family:var(--f-head)}.bds{margin:0 0 10px;color:var(--muted);font-size:18px}.bdb{height:56px;font-size:17px;padding:0 14px;text-decoration:none;width:100%;max-width:360px;white-space:nowrap}
 .bdx{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:none;border-radius:99px;padding:0;font:inherit;font-size:16px;line-height:36px;color:#A3ACBD;cursor:pointer}.bdx:hover,.bdx:focus-visible{color:var(--muted);background:rgba(20,27,43,.05)}@keyframes bdin{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}</style>

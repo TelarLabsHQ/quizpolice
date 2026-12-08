@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><!--home-domain--><script>(function(){
+var M={"quizpolice.pages.dev":"quizpolice.telarlabs.net","tixward.pages.dev":"tixward.telarlabs.net","drafttrail.pages.dev":"drafttrail.telarlabs.net","drafttrail-c4t.pages.dev":"drafttrail.telarlabs.net","pizarrapad.pages.dev":"pizarrapad.telarlabs.net","telarclips.pages.dev":"clips.telarlabs.net","telar-clips.pages.dev":"clips.telarlabs.net","telarlabs-home.pages.dev":"telarlabs.net","telar-stories.pages.dev":"stories.telarlabs.net"};
+var K=/^(pizarrapad|quizpolice|qp-|tixward|telar-tixward|drafttrail)/,KNOWN=["pizarrapad-images","drafttrail"],to=M[location.hostname];
+function lsKeys(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(K.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function dbNames(){if(!window.indexedDB)return Promise.resolve([]);if(indexedDB.databases)return indexedDB.databases().then(function(d){return d.map(function(x){return x.name}).filter(function(n){return K.test(n||"")})},function(){return []});return Promise.resolve([])}
+function dump(name){return new Promise(function(res){var rq=indexedDB.open(name);rq.onerror=function(){res(null)};rq.onsuccess=function(){var db=rq.result,N=[].slice.call(db.objectStoreNames),out=[];if(!N.length){db.close();return res(null)}
+ var tx=db.transaction(N,"readonly");N.forEach(function(n){var os=tx.objectStore(n),s={name:n,keyPath:os.keyPath,autoIncrement:os.autoIncrement,indexes:[].slice.call(os.indexNames).map(function(i){var x=os.index(i);return {name:i,keyPath:x.keyPath,unique:x.unique,multiEntry:x.multiEntry}}),items:[]};out.push(s);
+  var c=os.openCursor();c.onsuccess=function(){var r=c.result;if(r){s.items.push([r.primaryKey,r.value]);r.continue()}}});
+ tx.oncomplete=function(){db.close();res(out.some(function(s){return s.items.length})?{name:name,version:db.version,stores:out}:null)};tx.onerror=function(){res(null)}}})}
+function restore(d){return new Promise(function(res){var mk=function(db){d.stores.forEach(function(s){if(!db.objectStoreNames.contains(s.name)){var os=db.createObjectStore(s.name,s.keyPath==null?{autoIncrement:s.autoIncrement}:{keyPath:s.keyPath,autoIncrement:s.autoIncrement});s.indexes.forEach(function(x){os.createIndex(x.name,x.keyPath,{unique:x.unique,multiEntry:x.multiEntry})})}})};
+ var put=function(db){var N=d.stores.map(function(s){return s.name}).filter(function(n){return db.objectStoreNames.contains(n)});if(!N.length){db.close();return res()}var tx=db.transaction(N,"readwrite");
+  d.stores.forEach(function(s){if(N.indexOf(s.name)<0)return;var os=tx.objectStore(s.name);s.items.forEach(function(it){if(os.keyPath==null)os.put(it[1],it[0]);else os.put(it[1])})});tx.oncomplete=tx.onerror=function(){db.close();res()}};
+ var rq=indexedDB.open(d.name,d.version);rq.onupgradeneeded=function(){mk(rq.result)};rq.onsuccess=function(){put(rq.result)};
+ rq.onerror=function(e){e.preventDefault&&e.preventDefault();var r2=indexedDB.open(d.name);r2.onsuccess=function(){put(r2.result)};r2.onerror=function(){res()}}})}
+// ---- on the new address: receive work moved from an old address
+if(!to){if(/[?&]telar-move=1/.test(location.search)&&window.opener){var OK=Object.keys(M).map(function(h){return location.protocol+"//"+h});
+  addEventListener("message",function(e){if(OK.indexOf(e.origin)<0||!e.data||e.data.t!=="telar-move-data")return;var ls=e.data.ls||{},clash=Object.keys(ls).filter(function(k){var v=null;try{v=localStorage.getItem(k)}catch(x){}return v!==null&&v!==ls[k]});
+   var all=!clash.length||confirm("This new address already has some saved work. Replace it with the work from the old address?\n\nOK = use the old address’s work. Cancel = keep both where possible.");
+   try{Object.keys(ls).forEach(function(k){if(all||localStorage.getItem(k)===null)localStorage.setItem(k,ls[k])})}catch(x){}
+   Promise.all((e.data.idb||[]).map(restore)).then(function(){try{e.source.postMessage({t:"telar-move-done"},e.origin)}catch(x){}location.replace(e.data.path||"/")})});
+  window.opener.postMessage({t:"telar-move-ready"},"*")}return}
+// ---- on an old address
+var url=location.protocol+"//"+to+location.pathname+location.search+location.hash,go=function(){location.replace(url)};
+try{if(localStorage.getItem("telar-moved")){go();return}}catch(e){}
+var ls=lsKeys();dbNames().then(function(names){if(!Object.keys(ls).length&&!names.length){go();return}
+ var show=function(){try{if(sessionStorage.getItem("telar-stay"))return}catch(e){}
+  var b=document.createElement("div");b.setAttribute("role","dialog");b.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483646;max-width:560px;margin:0 auto;background:#fff;color:#14181f;border:1px solid #d9dde5;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:16px 18px;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif";
+  b.innerHTML='<b style="font-size:17px">We have a new address: '+to+'</b><p style="margin:6px 0 12px">Your saved work is on this old address. Move it to the new one, so it’s there next time.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button data-a="mv" style="background:#1d6b4f;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">Move my work and go there</button><button data-a="go" style="background:#fff;border:1px solid #c8ccd4;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer">Go without it</button><button data-a="no" style="background:none;border:0;padding:10px 6px;font:inherit;color:#5b6474;cursor:pointer;text-decoration:underline">Not now</button></div><p data-m style="margin:10px 0 0;color:#5b6474;display:none"></p>';
+  document.body.appendChild(b);var msg=function(t){var p=b.querySelector("[data-m]");p.style.display="block";p.textContent=t};
+  b.querySelector('[data-a="no"]').onclick=function(){try{sessionStorage.setItem("telar-stay","1")}catch(e){}b.remove()};
+  b.querySelector('[data-a="go"]').onclick=go;
+  b.querySelector('[data-a="mv"]').onclick=function(){var w=window.open(location.protocol+"//"+to+"/?telar-move=1");if(!w){msg("Your browser blocked the new tab. Allow pop-ups for this site, then try again.");return}msg("Moving your work…");
+   addEventListener("message",function(e){if(e.origin!==location.protocol+"//"+to||!e.data)return;
+    if(e.data.t==="telar-move-ready")Promise.all(names.map(dump)).then(function(idb){w.postMessage({t:"telar-move-data",ls:lsKeys(),idb:idb.filter(Boolean),path:location.pathname+location.search+location.hash},location.protocol+"//"+to)});
+    if(e.data.t==="telar-move-done"){try{localStorage.setItem("telar-moved","1")}catch(x){}msg("✓ Moved. Your work is now at "+to+".");setTimeout(go,1500)}})}};
+ if(document.body)show();else addEventListener("DOMContentLoaded",show)})})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Challenge: 5 Quick Questions a Day (Math, Geography, History, Logic) | QuizPolice</title>
+<meta name="description" content="A free daily challenge for students: five new questions every day in math, percent, geography, history and logic. Keep a streak, share your score. No sign-up.">
+<link rel="canonical" href="https://quizpolice.telarlabs.net/practice/daily-challenge/">
+<meta property="og:title" content="Daily Challenge: 5 Quick Questions a Day (Math, Geography, History, Logic) | QuizPolice"><meta property="og:description" content="A free daily challenge for students: five new questions every day in math, percent, geography, history and logic. Keep a streak, share your score. No sign-up."><meta property="og:url" content="https://quizpolice.telarlabs.net/practice/daily-challenge/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#1C2F5E">
+<link rel="preload" href="/assets/fonts/source-sans-3-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/site.css?v=88462d5e">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4326677240395780" crossorigin="anonymous"></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-in">
+  <span class="tl-wrap"><a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#1C2F5E"/><path d="M20 11l2.6 5.3 5.8.8-4.2 4.1 1 5.8L20 24.3 14.8 27l1-5.8-4.2-4.1 5.8-.8z" fill="#E8A317"/></svg><span>QuizPolice</span></a><a class="tl-by" href="https://telarlabs.net" title="Telar Labs home"><span>by </span>Telar Labs</a><style>.tl-wrap{display:flex;align-items:center;min-width:0}.tl-by{margin-left:10px;font-size:13px;font-weight:500;line-height:1;color:inherit;opacity:.65;text-decoration:none;white-space:nowrap;flex:none}.tl-by:hover{opacity:1;text-decoration:underline}@media(max-width:560px){.tl-wrap{flex-direction:column;align-items:flex-start}.tl-by{margin:3px 0 0;font-size:11.5px}}</style></span>
+  <nav class="nav"><a href="/how-it-works/">How it works</a><a href="/supported-quizzes/">Supported quizzes</a><a href="/guides/">Guides</a><a href="/practice/">Practice</a><a href="/faq/">FAQ</a></nav>
+  <a class="btn btn-ghost btn-sm" href="/join/">I'm a student</a><a class="btn btn-sm" href="/teacher/">Teacher dashboard</a>
+</div></header>
+<main>
+<article class="wrap prose"><style>
+.game{max-width:620px;margin:8px auto 34px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(20,27,43,.08)}
+.game h2{margin:0 0 4px;font-size:22px}.game .gsub{margin:0 0 14px;color:var(--muted);font-size:15px}
+.gchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.gchips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:15px;font-weight:700;color:var(--fg);cursor:pointer}
+.gchips button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.glabel{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:4px 0 0}
+.gbtn{display:block;width:100%;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:14px;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.gbtn.ghost{background:transparent;color:var(--brand);border:2px solid var(--brand)}
+.gbar{height:8px;background:#E6EAF2;border-radius:99px;overflow:hidden;margin-bottom:12px}.gbar i{display:block;height:100%;background:var(--badge);width:100%}
+.gtop{display:flex;justify-content:space-between;font-weight:700;color:var(--muted);font-size:15px;margin-bottom:6px}
+.gq{font-family:var(--head);font-weight:800;font-size:44px;text-align:center;margin:6px 0 4px;color:var(--fg)}
+.gin{font-family:var(--head);font-weight:800;font-size:36px;text-align:center;min-height:54px;border:2px solid var(--line);border-radius:12px;margin:0 auto 12px;max-width:220px;background:var(--bg)}
+.gin.ok{border-color:#2e9e5b;background:#e5f6ec}.gin.bad{border-color:#d64545;background:#fdeaea}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:320px;margin:0 auto}
+.pad button{font:inherit;font-size:24px;font-weight:800;padding:12px 0;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;touch-action:manipulation}
+.pad button:active{background:#E6EAF2}.pad .go{background:var(--brand);color:#fff;border-color:var(--brand)}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.gopts button{font:inherit;font-size:17px;font-weight:700;padding:14px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--fg);cursor:pointer;min-height:62px;touch-action:manipulation}
+.gopts button.ok{border-color:#2e9e5b;background:#e5f6ec}.gopts button.bad{border-color:#d64545;background:#fdeaea}
+.gopts button:disabled{cursor:default;opacity:1}
+.gq2{font-family:var(--head);font-weight:800;font-size:24px;text-align:center;margin:8px 0 0;line-height:1.3}
+.gres{text-align:center}.gbig{font-family:var(--head);font-weight:800;font-size:56px;color:var(--brand);line-height:1.1;margin:6px 0}
+.gmiss{text-align:left;margin:14px 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.gmiss li{padding:8px 4px;border-bottom:1px solid var(--line);font-size:16px}
+.grow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gfb{text-align:center;min-height:26px;font-weight:700;margin-top:2px}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.ptiles a{display:block;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card);text-decoration:none;color:var(--fg)}
+.ptiles b{display:block;font-size:20px;color:var(--brand);margin-bottom:4px}
+.ptable{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 18px}.ptable th,.ptable td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.ptable th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+@media(max-width:560px){.ptable th:nth-child(4),.ptable td:nth-child(4){display:none}}
+@media(max-width:480px){.game{padding:16px 14px}.gq{font-size:38px}.gopts{grid-template-columns:1fr}}
+
+.gshare{display:block;margin:12px auto 0;background:none;border:0;color:var(--brand);font:inherit;font-weight:700;font-size:15px;cursor:pointer;text-decoration:underline}
+.chal{margin-top:10px;background:var(--badge,#C3303A)}
+</style><script>
+function qpShare(b){const g=b.closest('.game'),name=(g.querySelector('h2')||{}).textContent||document.title,url=location.origin+location.pathname,msg='Try this free '+name+' game, no sign-up needed 🎯';
+ const done=t=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2200)};
+ if(navigator.share){navigator.share({title:name,text:msg,url}).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(msg+' '+url).then(()=>done('✓ Link copied'),()=>done(url))}
+ else done(url)}
+function qpChallenge(b){const g=b.closest('.game'),name=(g.querySelector('h2')||{}).textContent||document.title,score=((g.querySelector('.gbig')||{}).textContent||'').trim(),
+ note=((g.querySelector('.gres .muted')||{}).textContent||'').split(' · ')[0].trim(),lvl=note&&!/best|perfect|sharp/i.test(note)?' ('+note+')':'',
+ url=location.origin+location.pathname,msg='I got '+score+' on '+name+lvl+'. Can you beat me? 🎯';
+ const done=t=>{const o=b.textContent;b.textContent=t;setTimeout(()=>b.textContent=o,2200)};
+ if(navigator.share){navigator.share({title:name,text:msg,url}).catch(()=>{})}
+ else if(navigator.clipboard){navigator.clipboard.writeText(msg+' '+url).then(()=>done('✓ Copied! Paste it to a friend'),()=>done(msg+' '+url))}
+ else done(msg+' '+url)}
+</script><p class="gmeta muted" style="font-size:14px;margin:0 0 6px"><a href="/practice/">Practice games</a></p><h1>Daily Challenge</h1><div class="game" id="dc">
+ <div id="dcStart">
+  <h2>Today’s challenge</h2><p class="gsub" id="dcDate"></p>
+  <div class="dcstreak" id="dcStreak"></div>
+  <ol class="dcplan"><li>➕ Quick math</li><li>％ Percent</li><li>🌍 Geography</li><li>🏛️ History</li><li>🧠 Logic</li></ol>
+  <button class="gbtn" id="dcGo" type="button">Start today’s 5 questions</button>
+  <p class="gsub" style="text-align:center;margin:10px 0 0">Everyone gets the same questions today. A new set comes at midnight.</p>
+ </div>
+ <div id="dcPlay" hidden>
+  <div class="gtop"><span id="dcNum">Question 1 of 5</span><span id="dcCat"></span></div>
+  <div class="gbar"><i id="dcBar"></i></div>
+  <div class="gq2" id="dcQ"></div>
+  <div class="gopts" id="dcOpts"></div>
+  <div class="gfb" id="dcFb"></div>
+  <button class="gbtn" id="dcNext" type="button" hidden>Next</button>
+ </div>
+ <div id="dcDone" class="gres" hidden>
+  <p class="glabel">Today’s score</p>
+  <div class="gbig" id="dcScore"></div>
+  <div class="dcrow" id="dcRow"></div>
+  <div class="dcstreak" id="dcStreak2"></div>
+  <ul class="gmiss" id="dcList"></ul>
+  <div class="grow"><button class="gbtn" id="dcShare" type="button">Share my score</button><a class="gbtn ghost" href="/practice/" style="text-align:center;text-decoration:none">More practice</a></div>
+  <p class="gsub" style="text-align:center;margin:12px 0 0" id="dcNext2"></p>
+ </div>
+</div>
+<style>
+#dc [hidden]{display:none!important}
+.dcstreak{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:4px 0 14px}.dcstreak span{background:#FFF4E0;border:1px solid #F3D9A6;border-radius:999px;padding:6px 12px;font-weight:700;font-size:15px}
+.dcplan{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.dcplan li{border:1px solid var(--line);border-radius:10px;padding:8px 2px}
+.dcrow{font-size:30px;letter-spacing:4px;margin:2px 0 10px}
+@media(max-width:420px){.dcplan{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script>
+(()=>{
+const GEO=[["Afghanistan", "Kabul", "Asia"], ["Bahrain", "Manama", "Asia"], ["Bangladesh", "Dhaka", "Asia"], ["Bhutan", "Thimphu", "Asia"], ["Brunei", "Bandar Seri Begawan", "Asia"], ["Cambodia", "Phnom Penh", "Asia"], ["China", "Beijing", "Asia"], ["India", "New Delhi", "Asia"], ["Iran", "Tehran", "Asia"], ["Iraq", "Baghdad", "Asia"], ["Japan", "Tokyo", "Asia"], ["Jordan", "Amman", "Asia"], ["Kazakhstan", "Astana", "Asia"], ["Kuwait", "Kuwait City", "Asia"], ["Kyrgyzstan", "Bishkek", "Asia"], ["Laos", "Vientiane", "Asia"], ["Lebanon", "Beirut", "Asia"], ["Malaysia", "Kuala Lumpur", "Asia"], ["Maldives", "Malé", "Asia"], ["Mongolia", "Ulaanbaatar", "Asia"], ["Myanmar", "Naypyidaw", "Asia"], ["Nepal", "Kathmandu", "Asia"], ["North Korea", "Pyongyang", "Asia"], ["Oman", "Muscat", "Asia"], ["Pakistan", "Islamabad", "Asia"], ["Philippines", "Manila", "Asia"], ["Qatar", "Doha", "Asia"], ["Saudi Arabia", "Riyadh", "Asia"], ["South Korea", "Seoul", "Asia"], ["Syria", "Damascus", "Asia"], ["Tajikistan", "Dushanbe", "Asia"], ["Thailand", "Bangkok", "Asia"], ["Timor-Leste", "Dili", "Asia"], ["Turkmenistan", "Ashgabat", "Asia"], ["United Arab Emirates", "Abu Dhabi", "Asia"], ["Uzbekistan", "Tashkent", "Asia"], ["Vietnam", "Hanoi", "Asia"], ["Albania", "Tirana", "Europe"], ["Austria", "Vienna", "Europe"], ["Belarus", "Minsk", "Europe"], ["Belgium", "Brussels", "Europe"], ["Bosnia and Herzegovina", "Sarajevo", "Europe"], ["Bulgaria", "Sofia", "Europe"], ["Croatia", "Zagreb", "Europe"], ["Czechia", "Prague", "Europe"], ["Denmark", "Copenhagen", "Europe"], ["Estonia", "Tallinn", "Europe"], ["Finland", "Helsinki", "Europe"], ["France", "Paris", "Europe"], ["Germany", "Berlin", "Europe"], ["Greece", "Athens", "Europe"], ["Hungary", "Budapest", "Europe"], ["Iceland", "Reykjavík", "Europe"], ["Ireland", "Dublin", "Europe"], ["Italy", "Rome", "Europe"], ["Latvia", "Riga", "Europe"], ["Lithuania", "Vilnius", "Europe"], ["Malta", "Valletta", "Europe"], ["Moldova", "Chișinău", "Europe"], ["Montenegro", "Podgorica", "Europe"], ["Netherlands", "Amsterdam", "Europe"], ["North Macedonia", "Skopje", "Europe"], ["Norway", "Oslo", "Europe"], ["Poland", "Warsaw", "Europe"], ["Portugal", "Lisbon", "Europe"], ["Romania", "Bucharest", "Europe"], ["Russia", "Moscow", "Europe"], ["Serbia", "Belgrade", "Europe"], ["Slovakia", "Bratislava", "Europe"], ["Slovenia", "Ljubljana", "Europe"], ["Spain", "Madrid", "Europe"], ["Sweden", "Stockholm", "Europe"], ["Switzerland", "Bern", "Europe"], ["Ukraine", "Kyiv", "Europe"], ["United Kingdom", "London", "Europe"], ["Algeria", "Algiers", "Africa"], ["Angola", "Luanda", "Africa"], ["Botswana", "Gaborone", "Africa"], ["Burkina Faso", "Ouagadougou", "Africa"], ["Cameroon", "Yaoundé", "Africa"], ["Chad", "N’Djamena", "Africa"], ["DR Congo", "Kinshasa", "Africa"], ["Egypt", "Cairo", "Africa"], ["Eritrea", "Asmara", "Africa"], ["Ethiopia", "Addis Ababa", "Africa"], ["Gabon", "Libreville", "Africa"], ["Ghana", "Accra", "Africa"], ["Guinea", "Conakry", "Africa"], ["Kenya", "Nairobi", "Africa"], ["Liberia", "Monrovia", "Africa"], ["Libya", "Tripoli", "Africa"], ["Madagascar", "Antananarivo", "Africa"], ["Malawi", "Lilongwe", "Africa"], ["Mali", "Bamako", "Africa"], ["Mauritania", "Nouakchott", "Africa"], ["Morocco", "Rabat", "Africa"], ["Mozambique", "Maputo", "Africa"], ["Namibia", "Windhoek", "Africa"], ["Niger", "Niamey", "Africa"], ["Nigeria", "Abuja", "Africa"], ["Rwanda", "Kigali", "Africa"], ["Senegal", "Dakar", "Africa"], ["Sierra Leone", "Freetown", "Africa"], ["Somalia", "Mogadishu", "Africa"], ["South Sudan", "Juba", "Africa"], ["Sudan", "Khartoum", "Africa"], ["Tunisia", "Tunis", "Africa"], ["Uganda", "Kampala", "Africa"], ["Zambia", "Lusaka", "Africa"], ["Zimbabwe", "Harare", "Africa"], ["Argentina", "Buenos Aires", "Americas"], ["Bahamas", "Nassau", "Americas"], ["Belize", "Belmopan", "Americas"], ["Brazil", "Brasília", "Americas"], ["Canada", "Ottawa", "Americas"], ["Chile", "Santiago", "Americas"], ["Colombia", "Bogotá", "Americas"], ["Costa Rica", "San José", "Americas"], ["Cuba", "Havana", "Americas"], ["Dominican Republic", "Santo Domingo", "Americas"], ["Ecuador", "Quito", "Americas"], ["El Salvador", "San Salvador", "Americas"], ["Guatemala", "Guatemala City", "Americas"], ["Guyana", "Georgetown", "Americas"], ["Haiti", "Port-au-Prince", "Americas"], ["Honduras", "Tegucigalpa", "Americas"], ["Jamaica", "Kingston", "Americas"], ["Mexico", "Mexico City", "Americas"], ["Nicaragua", "Managua", "Americas"], ["Panama", "Panama City", "Americas"], ["Paraguay", "Asunción", "Americas"], ["Peru", "Lima", "Americas"], ["Suriname", "Paramaribo", "Americas"], ["Trinidad and Tobago", "Port of Spain", "Americas"], ["United States", "Washington, D.C.", "Americas"], ["Uruguay", "Montevideo", "Americas"], ["Venezuela", "Caracas", "Americas"], ["Australia", "Canberra", "Oceania"], ["Fiji", "Suva", "Oceania"], ["Marshall Islands", "Majuro", "Oceania"], ["Micronesia", "Palikir", "Oceania"], ["New Zealand", "Wellington", "Oceania"], ["Papua New Guinea", "Port Moresby", "Oceania"], ["Samoa", "Apia", "Oceania"], ["Solomon Islands", "Honiara", "Oceania"], ["Tonga", "Nukuʻalofa", "Oceania"], ["Tuvalu", "Funafuti", "Oceania"], ["Vanuatu", "Port Vila", "Oceania"]],HIST=[[-776, "The first recorded Olympic Games are held in Greece"], [-323, "Alexander the Great dies in Babylon"], [-221, "Qin Shi Huang unites China and becomes its first emperor"], [-44, "Julius Caesar is killed in Rome"], [79, "Mount Vesuvius erupts and buries Pompeii"], [80, "The Colosseum opens in Rome"], [476, "The Western Roman Empire falls"], [622, "The Prophet Muhammad migrates from Mecca to Medina (the Hijra)"], [800, "Charlemagne is crowned emperor in Rome"], [1206, "Genghis Khan founds the Mongol Empire"], [1215, "King John of England agrees to the Magna Carta"], [1324, "Mansa Musa of Mali makes his famous pilgrimage to Mecca"], [1347, "The Black Death reaches Europe"], [1368, "The Ming dynasty begins in China"], [1405, "Zheng He sets out on the first of his great treasure voyages"], [1453, "Constantinople falls to the Ottoman Empire"], [1492, "Christopher Columbus reaches the Americas"], [1498, "Vasco da Gama reaches India by sea"], [1517, "Martin Luther posts his Ninety-five Theses"], [1521, "Magellan’s expedition reaches the Philippines"], [1522, "The first voyage around the world is completed"], [1603, "The Tokugawa shogunate begins in Japan"], [1610, "Galileo sees the moons of Jupiter through his telescope"], [1616, "William Shakespeare dies"], [1620, "The Mayflower arrives in North America"], [1644, "The Qing dynasty takes Beijing"], [1687, "Isaac Newton publishes his laws of motion and gravity"], [1770, "James Cook reaches the east coast of Australia"], [1776, "The United States declares independence"], [1789, "The French Revolution begins with the storming of the Bastille"], [1804, "Haiti becomes independent"], [1815, "Napoleon is defeated at Waterloo"], [1822, "Brazil declares independence from Portugal"], [1825, "The first public steam railway opens in England"], [1859, "Charles Darwin publishes On the Origin of Species"], [1865, "The American Civil War ends"], [1869, "The Suez Canal opens"], [1876, "Alexander Graham Bell patents the telephone"], [1893, "New Zealand becomes the first country where women can vote in national elections"], [1898, "The Philippines declares independence from Spain"], [1903, "The Wright brothers make the first powered airplane flight"], [1914, "World War I begins"], [1917, "The Russian Revolution takes place"], [1928, "Alexander Fleming discovers penicillin"], [1945, "World War II ends and the United Nations is founded"], [1947, "India and Pakistan become independent"], [1949, "The People’s Republic of China is founded"], [1957, "Ghana becomes independent"], [1961, "Yuri Gagarin becomes the first person in space"], [1969, "Apollo 11 astronauts walk on the Moon"], [1989, "The Berlin Wall falls"], [1991, "The World Wide Web becomes available to the public"], [1994, "Nelson Mandela becomes president of South Africa"], [2002, "Euro coins and banknotes come into use"], [2003, "The Human Genome Project is completed"]],FAL=[["Mei: “We should spend a bit less on the sports budget this year.” Jason: “So Mei wants to get rid of sports and make everyone sit inside all day.”", "straw", "Mei only suggested spending less. Jason attacks a much more extreme position she never took."], ["Professor: “Please cite your sources more carefully.” Student: “So now we’re not allowed to use anyone else’s ideas at all? That’s ridiculous.”", "straw", "The professor asked for careful citing, not a ban on using sources. The student argues against a claim nobody made."], ["“You think the app needs a dark mode? So you’re saying the whole design is garbage and we wasted a year.”", "straw", "Asking for one feature isn’t the same as rejecting the whole design. The reply exaggerates the request to dismiss it."], ["“Either you pull an all-nighter tonight, or you’re going to fail the exam.”", "dilemma", "There are other options: studying in shorter sessions, focusing on key topics, or asking for help."], ["“You’re either with the club’s new plan, or you don’t care about the club.”", "dilemma", "Someone can care about the club and still disagree with this plan, or want changes to it."], ["“The college can either raise tuition or close the library. There’s no other way.”", "dilemma", "Budgets have many other options, like cutting other costs or finding new funding. Only two are presented."], ["“If we let students retake one quiz, soon they’ll expect to retake every exam, and grades will mean nothing.”", "slope", "One retake policy doesn’t automatically lead to unlimited retakes. The chain of events is assumed, not shown."], ["“If I skip the gym today, I’ll skip tomorrow too, and by next month I’ll have given up on my health completely.”", "slope", "Missing one day doesn’t force a chain of failures. Each step in the chain is just assumed."], ["“If the café lets people use laptops, they’ll stay all day, nobody will buy anything, and the café will go out of business.”", "slope", "Each step might happen, but none is shown to follow. Many cafés allow laptops and do fine."], ["“Why should we take Kevin’s budget plan seriously? He can’t even keep his own room clean.”", "hominem", "Kevin’s room says nothing about whether his budget plan is good. The reply attacks Kevin instead of the plan."], ["“Her analysis of the survey data doesn’t count. She’s only a first-year student.”", "hominem", "The analysis is right or wrong on its own merits. Being a first-year student doesn’t make the numbers wrong."], ["“Of course Lucas thinks the essay deadline is too short. He’s just lazy.”", "hominem", "Calling Lucas lazy doesn’t answer whether the deadline is reasonable. It attacks him, not his point."], ["“A famous actor says this supplement improves memory, so it must work.”", "auth", "Acting fame isn’t evidence about supplements. What matters is research on the supplement itself."], ["“My economics professor says this is the best movie ever made, so it is.”", "auth", "Being an expert in economics doesn’t make someone an authority on film, and taste isn’t proof anyway."], ["“A star football player recommends this new crypto coin, so it must be a safe investment.”", "auth", "A sports star isn’t an expert on investing, and an endorsement isn’t evidence that something is safe."], ["“I met two rude people from that city, so everyone there must be rude.”", "hasty", "Two people can’t represent a whole city. The sample is far too small for such a big conclusion."], ["“My first online class was boring, so online classes are a waste of time.”", "hasty", "One class is too small a sample to judge every online class."], ["“Three of my friends got A’s without studying, so studying doesn’t really matter.”", "hasty", "Three friends aren’t enough to draw a general rule, and they may be unusual in other ways."], ["“Everyone in our dorm is buying this laptop, so it must be the best one.”", "wagon", "Popularity in one dorm doesn’t prove quality. Specs, price and reviews would be better reasons."], ["“Millions of people use this diet app, so its advice must be right.”", "wagon", "A large number of users doesn’t make advice correct. That needs evidence about the advice itself."], ["“Nobody in our class reads the syllabus, so it can’t be important.”", "wagon", "What most people do isn’t proof of what matters. The syllabus might still contain key information."], ["“I wore my lucky hoodie and got an A. The hoodie works!”", "posthoc", "The A came after wearing the hoodie, but that doesn’t mean the hoodie caused it. Studying is a likelier cause."], ["“Sales went up the month after we changed the logo, so the new logo caused the increase.”", "posthoc", "Many things could explain the rise, like the season or a promotion. Timing alone doesn’t prove cause."], ["“I drank an energy drink right before the exam and did well, so energy drinks make you smarter.”", "posthoc", "Doing well after the drink doesn’t mean the drink caused it. The student also prepared for the exam."], ["“This is the best university in the country because it’s the top school in the nation.”", "circle", "“Best” and “top” mean the same thing here. The claim is used as its own reason."], ["“You can trust this website because it says it’s a trustworthy source.”", "circle", "The website’s trustworthiness is the thing in question, so its own claim can’t prove it."], ["“Professor Chen is always right because she never makes mistakes.”", "circle", "“Never makes mistakes” is just another way of saying “always right”. No real reason is given."], ["Teammate: “Why is the group report late?” Reply: “Well, did you see how much work I did on last semester’s project?”", "herring", "Last semester’s project has nothing to do with why this report is late. The reply changes the subject."], ["Reporter: “Will campus parking fees go up next year?” Manager: “Our campus has won three awards for its beautiful gardens.”", "herring", "The gardens don’t answer the question about parking fees. The topic is quietly switched."], ["When asked why the app keeps crashing, the developer talks about how many people downloaded it last year.", "herring", "Download numbers don’t explain the crashes. It’s a distraction from the real question."], ["“You told me to stop using my phone in class, but you were on your phone yesterday.”", "tuq", "Whether the advice is good doesn’t depend on whether the person giving it follows it."], ["“My roommate says I should eat healthier, but he eats instant noodles every night.”", "tuq", "The roommate’s own habits don’t make the advice wrong. Pointing out “you do it too” avoids the point."], ["Mom: “You should stop staying up so late before exams.” Leo: “You stay up late watching shows all the time!”", "tuq", "Mom’s own habits don’t make her advice wrong. Leo dodges the advice by saying “you do it too”."], ["“This herbal tea is natural, so it can’t have any side effects.”", "nature", "Many natural substances have side effects or are harmful. “Natural” doesn’t mean safe."], ["“This shampoo has only natural ingredients and no chemicals, so it must be better for your hair.”", "nature", "Everything, including natural ingredients, is made of chemicals. Being natural doesn’t make something better."], ["“Air conditioning isn’t natural, so it must be bad for you.”", "nature", "Something being man-made doesn’t make it harmful. Its effects need to be judged on evidence."]],FN={"straw": "Straw man", "dilemma": "False dilemma", "slope": "Slippery slope", "hominem": "Ad hominem", "auth": "Appeal to authority", "hasty": "Hasty generalization", "wagon": "Bandwagon", "posthoc": "False cause", "circle": "Circular reasoning", "herring": "Red herring", "tuq": "Tu quoque", "nature": "Appeal to nature"},CL=[["hominem", "tuq"], ["posthoc", "hasty"]];
+const $=s=>document.querySelector('#dc '+s);
+const KEY='quizpolice.daily.v1';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dayBefore=s=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function make(day){const R=rng('qp-daily-'+day), pick=a=>a[Math.floor(R()*a.length)], int=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const near=(ans,spread)=>{const s=new Set([ans]);let g=0;while(s.size<4&&g++<200){const d=int(1,spread)*(R()<.5?-1:1);if(ans+d>=0)s.add(ans+d)}return shuf([...s]).map(String)};
+  const Q=[];
+  // 1 quick math
+  { const k=int(0,3); let q,a;
+    if(k===0){const x=int(6,12),y=int(6,12);q=x+' × '+y;a=x*y}
+    else if(k===1){const x=int(24,89),y=int(13,58);q=x+' + '+y;a=x+y}
+    else if(k===2){const x=int(61,140),y=int(18,59);q=x+' − '+y;a=x-y}
+    else {const y=int(3,12),a0=int(4,12);q=(y*a0)+' ÷ '+y;a=a0}
+    Q.push({cat:'➕ Quick math',q:q+' = ?',opts:near(a,k===0?8:6),ans:String(a),why:q+' = '+a}); }
+  // 2 percent
+  { const p=pick([10,20,25,50,75,5,15,30,40]), base=pick([40,60,80,120,160,200,240,300,400,500,800]); const a=p*base/100;
+    if(Number.isInteger(a)) Q.push({cat:'％ Percent',q:'What is '+p+'% of '+base+'?',opts:near(a,Math.max(4,Math.round(a/3))),ans:String(a),why:p+'% of '+base+' = '+base+' × '+p+' ÷ 100 = '+a});
+    else Q.push({cat:'％ Percent',q:'What is 10% of 250?',opts:['25','2.5','250','35'].sort(()=>R()-.5),ans:'25',why:'10% of 250 = 250 ÷ 10 = 25'}); }
+  // 3 geography
+  { const c=pick(GEO), same=GEO.filter(x=>x[2]===c[2]&&x[0]!==c[0]), pool=shuf(same.length>=3?same:GEO.filter(x=>x[0]!==c[0])).slice(0,3);
+    Q.push({cat:'🌍 Geography',q:'What is the capital of '+c[0]+'?',opts:shuf([c[1]].concat(pool.map(x=>x[1]))),ans:c[1],why:'The capital of '+c[0]+' is '+c[1]+'.'}); }
+  // 4 history: which came first
+  { let a,b,g=0; do{a=pick(HIST);b=pick(HIST)}while((a===b||Math.abs(a[0]-b[0])<40)&&g++<100);
+    const yr=y=>y<0?(-y)+' BCE':String(y); const first=a[0]<b[0]?a:b;
+    Q.push({cat:'🏛️ History',q:'Which came first?',opts:shuf([a[1],b[1]]),ans:first[1],why:a[1]+' ('+yr(a[0])+'); '+b[1]+' ('+yr(b[0])+').'}); }
+  // 5 logic: name the fallacy
+  { const f=pick(FAL), bad=new Set([f[1]]); CL.forEach(p=>{if(p.includes(f[1]))p.forEach(x=>bad.add(x))});
+    const others=shuf(Object.keys(FN).filter(k=>!bad.has(k))).slice(0,3);
+    Q.push({cat:'🧠 Logic',q:f[0],sub:'Which logical fallacy is this?',opts:shuf([f[1]].concat(others)).map(k=>FN[k]),ans:FN[f[1]],why:FN[f[1]]+': '+f[2]}); }
+  return Q }
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+const day=today(), Q=make(day); let i=0, got=[];
+const S=load();
+const nice=new Date(day+'T12:00:00').toLocaleDateString([], {weekday:'long',month:'long',day:'numeric'});
+$('#dcDate').textContent=nice+' · 5 questions · about 2 minutes';
+function streakHTML(s){ const cur=(s.last===day||s.last===dayBefore(day))?(s.streak||0):0;
+  return '<span>🔥 Streak: '+cur+' day'+(cur===1?'':'s')+'</span><span>🏆 Best: '+(s.best||0)+'</span>'+(s.played?'<span>📅 Played: '+s.played+'</span>':'') }
+$('#dcStreak').innerHTML=streakHTML(S);
+function show(){ const q=Q[i]; $('#dcNum').textContent='Question '+(i+1)+' of 5'; $('#dcCat').textContent=q.cat; $('#dcBar').style.width=(i/5*100)+'%';
+  $('#dcQ').innerHTML=(q.sub?'<span style="display:block;font-size:15px;font-weight:600;color:var(--muted);margin-bottom:8px">'+q.sub+'</span>':'')+'<span>'+q.q.replace(/</g,'&lt;')+'</span>';
+  $('#dcQ').style.fontSize=q.q.length>90?'18px':''; $('#dcFb').textContent=''; $('#dcNext').hidden=true;
+  $('#dcOpts').innerHTML=q.opts.map(o=>'<button type="button">'+o.replace(/</g,'&lt;')+'</button>').join('');
+  $('#dcOpts').style.gridTemplateColumns=q.opts.some(o=>o.length>26)?'1fr':'';
+  $('#dcOpts').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const ok=b.textContent===q.ans; got.push(ok);
+    $('#dcOpts').querySelectorAll('button').forEach(x=>{x.disabled=true; if(x.textContent===q.ans)x.classList.add('ok')}); if(!ok)b.classList.add('bad');
+    $('#dcFb').textContent=ok?'✓ Correct!':'✗ The answer is '+q.ans+'.'; $('#dcFb').style.color=ok?'#2e9e5b':'#d64545';
+    $('#dcNext').hidden=false; $('#dcNext').textContent=i<4?'Next':'See my score'; $('#dcNext').focus(); }) }
+$('#dcGo').onclick=()=>{ i=0; got=[]; $('#dcStart').hidden=true; $('#dcPlay').hidden=false; show() };
+$('#dcNext').onclick=()=>{ i++; if(i<5) show(); else finish() };
+function finish(){ const s=load(), score=got.filter(Boolean).length;
+  if(s.last!==day){ s.streak=(s.last===dayBefore(day))?(s.streak||0)+1:1; s.best=Math.max(s.best||0,s.streak); s.played=(s.played||0)+1; s.last=day; }
+  s.today={day,got,score}; save(s); result(s) }
+function result(s){ const r=s.today, score=r.score;
+  $('#dcStart').hidden=true; $('#dcPlay').hidden=true; $('#dcDone').hidden=false;
+  $('#dcScore').textContent=score+' / 5'; $('#dcRow').textContent=r.got.map(x=>x?'🟩':'🟥').join('');
+  $('#dcStreak2').innerHTML=streakHTML(s);
+  $('#dcList').innerHTML=Q.map((q,k)=>'<li>'+(r.got[k]?'✅':'❌')+' <b>'+q.cat+'</b>: '+q.why.replace(/</g,'&lt;')+'</li>').join('');
+  const left=()=>{const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const d=m-n,h=Math.floor(d/3600000),mi=Math.floor(d%3600000/60000);return h+' h '+mi+' min'};
+  const tick=()=>$('#dcNext2').textContent='Come back tomorrow for a new challenge. Next one in '+left()+'.'; tick(); setInterval(tick,30000);
+  $('#dcShare').onclick=async()=>{ const txt='QuizPolice Daily Challenge, '+nice+': '+score+'/5 '+r.got.map(x=>x?'🟩':'🟥').join('')+(s.streak>1?' 🔥'+s.streak:'')+'\n'+location.origin+'/practice/daily-challenge/';
+    if(navigator.share){ try{ await navigator.share({text:txt}); return }catch(e){ if(e&&e.name==='AbortError') return } }
+    try{ await navigator.clipboard.writeText(txt); $('#dcShare').textContent='Copied ✓'; setTimeout(()=>$('#dcShare').textContent='Share my score',2000) }catch(e){ prompt('Copy your score:',txt) } } }
+if(S.today&&S.today.day===day) result(S);
+})();
+</script><h2>How the daily challenge works</h2>
+<p>Every day there are five new questions: one quick math problem, one percent question, one geography question, one history question and one logic puzzle. Everyone who plays on the same day gets the same five questions, and a new set appears at midnight, your time. It takes about two minutes.</p>
+<ul><li><b>One try a day.</b> Your score for today is saved, so you can come back to see your answers, but you can’t replay today’s questions.</li>
+<li><b>Keep your streak.</b> Play on back-to-back days to build a streak. Miss a day and it starts again from 1, but your best streak is kept.</li>
+<li><b>Learn from every answer.</b> After the fifth question you see the right answer and a short explanation for each one.</li>
+<li><b>Share your score</b> as a row of green and red squares, without giving away the answers.</li></ul>
+
+<h2>Why five questions a day works</h2>
+<p>Five questions sounds small, and that’s the point. Short, regular practice is one of the most reliable ways to remember what you learn:</p>
+<ul><li><b>Retrieval practice.</b> Answering a question from memory strengthens that memory far more than reading the answer again.</li>
+<li><b>Spacing.</b> A little every day beats a lot once a week, because each day you come back just as you are starting to forget.</li>
+<li><b>Mixed questions.</b> Jumping between math, geography, history and logic makes your brain choose the right approach each time, which is exactly what a real test asks of you.</li>
+<li><b>A habit you keep.</b> Two minutes is easy to fit in before class, on the bus or after dinner. A streak makes it easy to keep going.</li></ul>
+<p>Read more in <a href="/guides/how-to-study-for-a-quiz/">How to Study for a Quiz: 7 Tips That Actually Work</a>.</p>
+
+<h2>What the questions cover</h2>
+<table class="ptable"><thead><tr><th>Question</th><th>What you practice</th><th>Full game</th></tr></thead><tbody>
+<tr><td>➕ Quick math</td><td>Times tables, two-digit adding and subtracting, division facts</td><td><a href="/practice/math-sprint/">Math Sprint</a></td></tr>
+<tr><td>％ Percent</td><td>Finding a percentage of a number in your head</td><td><a href="/practice/percent-sprint/">Percent &amp; Estimation Sprint</a></td></tr>
+<tr><td>🌍 Geography</td><td>Capital cities from every continent</td><td><a href="/practice/geography/">Geography Practice</a></td></tr>
+<tr><td>🏛️ History</td><td>Putting key events from world history in order</td><td><a href="/practice/world-history/">World History Timeline</a></td></tr>
+<tr><td>🧠 Logic</td><td>Spotting common logical fallacies in everyday arguments</td><td><a href="/practice/spot-the-fallacy/">Spot the Fallacy</a></td></tr>
+</tbody></table>
+
+<h2>For teachers</h2>
+<p>Because everyone gets the same five questions on the same day, the daily challenge works well as a two-minute warm-up:</p>
+<ul><li><b>Project it at the start of class</b> and let the class vote on each answer before you tap.</li>
+<li><b>Talk about the logic question.</b> It’s often the one that starts the best discussion: why is it a fallacy, and how would you fix the argument?</li>
+<li><b>Class streak.</b> Play it together every day and keep a class streak on the board.</li>
+<li><b>Early finishers</b> can play it on their own phones while others finish a task.</li></ul>
+<p>When it’s time for a real quiz on Google Forms, Microsoft Forms or Wayground, <a href="/teacher/">QuizPolice</a> lets you see when students leave the quiz, for free.</p>
+
+<h2>Questions</h2>
+<p><b>Is it free?</b> Yes. No sign-up, no app to install, and no in-app purchases.</p>
+<p><b>Where is my streak saved?</b> Only in the browser on your device. If you clear your browser data or switch phones, your streak starts again. We don’t collect names or scores.</p>
+<p><b>When does a new challenge start?</b> At midnight on your device’s clock. The countdown on the score screen shows how long is left.</p>
+<p><b>I think an answer is wrong.</b> Please <a href="/contact/">tell us</a> which question it was and the date.</p><h2>More practice</h2><ul><li><a href="/practice/flashcards/">Flash card maker</a></li><li><a href="/practice/math-sprint/">Math Sprint</a></li><li><a href="/practice/geography/">Geography Practice</a></li><li><a href="/practice/spot-the-fallacy/">Spot the Fallacy</a></li><li><a href="/practice/percent-sprint/">Percent &amp; Estimation Sprint</a></li><li><a href="/practice/world-history/">World History Timeline</a></li><li><a href="/guides/how-to-study-for-a-quiz/">How to study for a quiz</a></li></ul></article>
+</main>
+<footer class="foot"><div class="wrap foot-in">
+  <div><a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v10c0 9-6 16-14 19C12 34 6 27 6 18V8z" fill="#1C2F5E"/><path d="M20 11l2.6 5.3 5.8.8-4.2 4.1 1 5.8L20 24.3 14.8 27l1-5.8-4.2-4.1 5.8-.8z" fill="#E8A317"/></svg><span>QuizPolice</span></a><p class="muted">Free quiz monitoring for Google Forms, Microsoft Forms and Wayground. Part of the Telar Labs teacher tools.</p></div>
+  <div class="foot-cols">
+    <div><h4>Use it</h4><a href="/teacher/">Teacher dashboard</a><a href="/join/">Join a quiz</a><a href="/how-it-works/">How it works</a><a href="/supported-quizzes/">Supported quizzes</a><a href="/guides/">Guides</a><a href="/practice/">Practice games</a><a href="/practice/flashcards/">Flash card maker</a><a href="/tools/grade-calculator/">Grade calculator</a><a href="/tools/">Teacher tools</a><a href="/faq/">FAQ</a></div>
+    <div><h4><a href="https://telarlabs.net" style="color:inherit;margin:0">Telar Labs</a></h4><a href="https://telarlabs.net">Telar Labs home</a><a href="https://telarlabs.net/guides/">Telar Labs guides</a><a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a><a href="/contact/">Contact</a></div>
+  </div>
+</div><div class="wrap family"><span class="family-h"><a href="https://telarlabs.net">More from Telar Labs</a>:</span><a class="app-telarclips" href="https://clips.telarlabs.net" title="Free motion backgrounds and illustrated scenes for class videos, greetings and school programs.">Telar Clips</a><a class="app-pizarrapad" href="https://pizarrapad.telarlabs.net" title="Free online whiteboard, blackboard and greenboard for the classroom projector.">PizarraPad</a><a class="app-drafttrail" href="https://drafttrail.telarlabs.net" title="Free writing recorder that replays how an essay was written, step by step.">DraftTrail</a><a class="app-tixward" href="https://tixward.telarlabs.net" title="Event tickets and free bookings for courts and rooms, paid directly to organizers. Free for most events.">Tixward</a></div><div class="wrap fine">&copy; 2026 Telar Labs.</div></footer>
+</body>
+</html>

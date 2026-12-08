@@ -269,6 +269,9 @@ def guides():
 
 # ---------------------------------------------------------------- practice games for students
 from practice_content import GAME_CSS, PAGES as PRACTICE, HUB_TEXT, BEFORE
+from daily_challenge import PAGE as _DAILY
+PRACTICE.insert(0, _DAILY)
+HUB_TEXT = HUB_TEXT.replace('<div class="ptiles">\n', '<div class="ptiles">\n<a href="/practice/daily-challenge/" style="border-color:#E8A317;background:#FFF8EA"><b>🔥 Daily Challenge</b>Five new questions every day: math, percent, geography, history and logic. Keep your streak going.</a>\n', 1)
 from grade_calc_page import TOOLS as _GT
 from exam_tools import TOOLS as _ET
 GRADE_TOOLS = _GT + _ET
