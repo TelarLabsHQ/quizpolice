@@ -313,3 +313,4 @@ if __name__ == '__main__':
     # old *.pages.dev address: send fresh visitors to the real domain (tools/home_domain.py)
     import home_domain as _hd; _hd.inject(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
     import sitemap_lastmod as _sl; _sl.stamp(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'))
+    import ai_ready as _ai; _ai.apply(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public'), 'QuizPolice', 'https://quizpolice.telarlabs.net', 'Free quiz monitoring for teachers: see when students leave a Google Forms, Microsoft Forms or Wayground quiz, lock the quiz after too many exits, and download the results. Also free grade tools for teachers and practice games for students.', ('/tools/', '/practice/'), category='EducationalApplication', skip_prefixes=())

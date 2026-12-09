@@ -1,0 +1,48 @@
+# QuizPolice
+
+> Free quiz monitoring for teachers: see when students leave a Google Forms, Microsoft Forms or Wayground quiz, lock the quiz after too many exits, and download the results. Also free grade tools for teachers and practice games for students.
+
+QuizPolice is free to use, with no sign-up, and works in any web browser on phones and computers. It is made by Telar Labs (https://telarlabs.net), a small independent studio.
+
+## Tools
+
+- [Daily Challenge: 5 Quick Questions a Day (Math, Geography, History, Logic)](https://quizpolice.telarlabs.net/practice/daily-challenge/): A free daily challenge for students: five new questions every day in math, percent, geography, history and logic. Keep a streak, share your score. No sign-up.
+- [Free Flash Card Maker: Make, Study, Quiz and Print Flashcards Online](https://quizpolice.telarlabs.net/practice/flashcards/): Make flash cards online for free: type or paste your terms, flip and study, quiz yourself, print cut-out cards, and share a deck with your class by link. No sign-up.
+- [Math Sprint: Free 60-Second Math Practice Game](https://quizpolice.telarlabs.net/practice/math-sprint/): A free 60-second math game for students: addition, subtraction, times tables and division. No sign-up, works on phones and computers.
+- [Geography Practice: Countries and Capitals Quiz Game](https://quizpolice.telarlabs.net/practice/geography/): A free geography game for students: name the capital or the country, by region or for the whole world. 10 questions a round, no sign-up.
+- [Spot the Fallacy: Logical Fallacies Quiz Game with Examples](https://quizpolice.telarlabs.net/practice/spot-the-fallacy/): A free logical fallacies game for college students: read short arguments, spot the fallacy, and learn 12 common fallacies with examples.
+- [Percent & Estimation Sprint: Mental Math Practice Game](https://quizpolice.telarlabs.net/practice/percent-sprint/): A free 60-second mental math game: percentages, discounts and tips, fractions to decimals, and estimation. For high school and college students.
+- [World History Timeline: Which Came First? History Quiz Game](https://quizpolice.telarlabs.net/practice/world-history/): A free world history game: which came first, and pick the year. About 60 key events from every continent, from the pyramids to the Moon landing.
+- [Grade Calculator: Weighted Categories, Your Own Grade Scale and Terms](https://quizpolice.telarlabs.net/tools/grade-calculator/): Free grade calculator for teachers and students. Set your own categories, weights, grade scale and pass mark, or start from a ready setup. Find what you need on the rest, add terms for a final grade, and share your setup as a link.
+- [Quick Grader: Score Chart for Any Number of Items (EZ Grader)](https://quizpolice.telarlabs.net/tools/quick-grader/): Free quick grader: type the number of items and get a chart of every score with its percentage and letter grade. Count wrong or right answers, half points, pass mark, transmutation tables. Print it for checking papers.
+- [Transmutation Table Maker: Make Your Own, or Use the K to 12 Tables](https://quizpolice.telarlabs.net/tools/transmutation-table/): Free transmutation table maker: set your passing score and grades to make your own table, or get a raw score table for any number of items. The K to 12 2026–2027 and 2015 tables are included. Print, copy or share it.
+- [Test Set Shuffler: Make Sets A, B, C with Answer Keys (Free)](https://quizpolice.telarlabs.net/tools/test-set-shuffler/): Paste your test questions and make Sets A, B, C with shuffled questions and choices, each with its own answer key. Print-ready, free, no sign-up, nothing uploaded.
+- [Exam Seating Chart Maker: Spread Students Out and Alternate Test Sets](https://quizpolice.telarlabs.net/tools/exam-seating-chart/): Make an exam seating chart in seconds: rows and seats, your class list, random order, gaps between students, and Sets A and B side by side. Print it or show it on the projector.
+- [Exam Clock for the Projector: Countdown Timer with Rules and Warnings](https://quizpolice.telarlabs.net/tools/exam-clock/): A free full-screen exam countdown for the classroom projector: time left, end time, your exam rules, and warnings at 10 and 5 minutes. No sign-up.
+
+## Guides
+
+- [How to Stop Students from Switching Tabs in Google Forms](https://quizpolice.telarlabs.net/guides/stop-tab-switching-google-forms/): Can Google Forms detect when students switch tabs? What locked mode does, who can use it, and how to see or limit tab switching on any device.
+- [Microsoft Forms Quiz Settings for Tests: A Teacher’s Checklist](https://quizpolice.telarlabs.net/guides/microsoft-forms-quiz-settings/): The Microsoft Forms settings that matter for quizzes and tests: who can respond, start and end dates, shuffling, showing results, and how to monitor students.
+- [How to Give an Online Exam on Students’ Phones](https://quizpolice.telarlabs.net/guides/online-exam-on-students-phones/): A practical plan for online exams on students’ own phones: preparing the quiz, mobile data and battery, timing, supervision, and what to do when something goes wrong.
+- [How to Study for a Quiz: 7 Tips That Actually Work](https://quizpolice.telarlabs.net/guides/how-to-study-for-a-quiz/): Simple study tips for students: practice remembering, spread out your study time, mix topics, sleep well, and what to do during an online quiz.
+
+## Pages
+
+- [How QuizPolice Works](https://quizpolice.telarlabs.net/how-it-works/): How QuizPolice detects students leaving an online quiz, and what it can and cannot see.
+- [Supported Quiz Platforms](https://quizpolice.telarlabs.net/supported-quizzes/): Which quiz links work with QuizPolice: Google Forms, Microsoft Forms and Wayground, the settings to check, and how to fix a quiz that won’t load.
+- [Frequently Asked Questions](https://quizpolice.telarlabs.net/faq/): Answers to common questions about QuizPolice.
+- [QuizPolice Guides for Teachers](https://quizpolice.telarlabs.net/guides/): Practical, step-by-step guides for giving honest online quizzes and exams with the tools you already use.
+- [Practice Games for Students](https://quizpolice.telarlabs.net/practice/): Free practice games for students: Math Sprint, Percent & Estimation Sprint, Geography Practice, World History Timeline and Spot the Fallacy. No sign-up, works on phones and computers.
+- [Before Your Online Quiz: A Quick Checklist for Students](https://quizpolice.telarlabs.net/before-your-quiz/): What to do before an online quiz on your phone or laptop: a quick checklist, what QuizPolice can and can’t see, and what to do if something goes wrong.
+- [Free Teacher Tools: Grade Calculator, Test Set Shuffler, Seating Chart and Exam Clock](https://quizpolice.telarlabs.net/tools/): Free teacher tools: a customizable grade calculator, a quick grader, a transmutation table maker, a test set shuffler for Sets A, B, C, an exam seating chart and a projector exam clock. They work in your browser, with no sign-up.
+- [About](https://quizpolice.telarlabs.net/about/): About QuizPolice, the free quiz monitor for teachers, by Telar Labs.
+
+## Other free tools from Telar Labs
+
+- [Telar Labs](https://telarlabs.net): Free tools and guides for teachers, schools and organizers.
+- [PizarraPad](https://pizarrapad.telarlabs.net): Free online whiteboard for the classroom projector, with classroom tools: timer, spinner wheel, name picker, group maker, scoreboard.
+- [DraftTrail](https://drafttrail.telarlabs.net): Free writing-process recorder: see how an essay was written, step by step. Plus writing tools and guides on AI and student writing.
+- [Tixward](https://tixward.telarlabs.net): Free event tickets, bookings, donation and collection pages, plus free school and event tools: scoresheets, certificates, raffles, Secret Santa.
+- [Telar Clips](https://clips.telarlabs.net): Free motion backgrounds, illustrated scenes and green screens for videos, programs and greetings.
+- [Telar Stories](https://stories.telarlabs.net): Free narrated picture-book story videos for kids, with printable activity sheets.
